@@ -68,7 +68,7 @@ export default {
   abandoned: 'Abgebrochen',
   info: 'Info',
   version: 'Version {v}',
-  developer: 'Entwickler',
+  openSource: 'Open Source · kostenlos',
   optSwitch: 'Signal Seitenwechsel',
   switchOn: 'Doppelt vibrieren',
   switchOff: 'Nur anzeigen',

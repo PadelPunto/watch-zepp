@@ -1,4 +1,4 @@
-// Info: logo, app name, version and developer. Opened and left with replace() from the options
+// Info: logo, app name, version, contact address and "open source · free". Opened and left with replace() from the options
 // (button, swipe right or back key), as the options' own swipe would otherwise go to the start. DIAG_TAPS quick taps on the logo (a big target, unlike the
 // version line) open the hidden diagnosis page.
 import * as hmUI from '@zos/ui'
@@ -9,7 +9,8 @@ import { C, text, fullScreen, header, backButton, onTouch, onLeave } from '../ut
 import { tr, APP_NAME } from '../utils/i18n'
 import { safePage } from '../utils/errors'
 
-const DEVELOPER = 'Toni & Claude AI'
+// The project's address for bug reports and questions (also in the store listing and on GitHub).
+const CONTACT = 'padelpunto@mailbox.org'
 const DIAG_TAPS = 5
 const DIAG_WINDOW_MS = 3000
 
@@ -43,8 +44,8 @@ Page(
       text({ ...center, y: px(230), h: px(40), text: APP_NAME, text_size: px(34), color: C.ball })
       const v = version()
       text({ ...center, y: px(270), h: px(28), text: v ? tr('version', { v }) : '', text_size: px(22), color: C.muted })
-      text({ ...center, y: px(310), h: px(24), text: tr('developer'), text_size: px(18), color: C.muted })
-      text({ ...center, y: px(334), h: px(34), text: DEVELOPER, text_size: px(26) })
+      text({ ...center, y: px(312), h: px(32), text: CONTACT, text_size: px(24) })
+      text({ ...center, y: px(344), h: px(26), text: tr('openSource'), text_size: px(18), color: C.muted })
 
       let taps = []
       onTouch([logo], {

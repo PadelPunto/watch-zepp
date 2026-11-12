@@ -68,7 +68,7 @@ export default {
   abandoned: 'Abandoned',
   info: 'Info',
   version: 'Version {v}',
-  developer: 'Developer',
+  openSource: 'Open source · free',
   optSwitch: 'Change-ends signal',
   switchOn: 'Vibrate twice',
   switchOff: 'Show only',

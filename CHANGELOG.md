@@ -25,6 +25,8 @@ All changes to Padel Punto, newest version first.
 
 ### 🔧 Changed
 
+- **Info:** shows the contact address padelpunto@mailbox.org and “Open source · free” instead of
+  the developer line.
 - **Options:** Score call and its volume are now one card, “Score call (English)”: Off, Low or
   High. The greyed-out volume card while the call is off is gone. Your setting is kept.
 

@@ -23,7 +23,7 @@ test('the clock follows the minute and the 12-hour setting', () => {
   assert.ok(w.has('6:01'))
 })
 
-test('info (end of the options) shows version 1.8.0 and the developers; back returns to the options', () => {
+test('info (end of the options) shows version 1.8.0, the contact address and open source; back returns to the options', () => {
   w.launch()
   openOptions()
   // a small round button left of "Fertig", not a wide card
@@ -35,7 +35,9 @@ test('info (end of the options) shows version 1.8.0 and the developers; back ret
   w.press(INFO)
   assert.equal(w.url, 'page/info')
   assert.ok(w.has('Version 1.8.0'))
-  assert.ok(w.has('Toni & Claude AI'))
+  assert.ok(w.has('padelpunto@mailbox.org'))
+  assert.ok(w.has(T.openSource))
+  assert.equal(w.has('Toni & Claude AI'), false)
   w.press(T.back)
   assert.equal(w.url, 'page/options')
   w.press(INFO).swipe('right')
