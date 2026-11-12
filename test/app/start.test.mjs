@@ -4,7 +4,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { px } from '../mock/zos.mjs'
-import { T, w, INFO, openOptions } from './helpers.mjs'
+import { T, w, versionLabel, openOptions } from './helpers.mjs'
 
 // ---- start screen, info, navigation ----
 
@@ -23,16 +23,17 @@ test('the clock follows the minute and the 12-hour setting', () => {
   assert.ok(w.has('6:01'))
 })
 
-test('info (end of the options) shows version 1.8.0, the contact address and open source; back returns to the options', () => {
+test('info: "Über Padel Punto" at the end of the options, a card with the version; back returns', () => {
   w.launch()
   openOptions()
-  // a small round button left of "Fertig", not a wide card
-  const i = w.button(INFO).props
+  assert.ok(w.has(T.secAbout.toUpperCase()), 'heading in ball color like the other sections')
+  assert.equal(w.has('i'), false, 'no round "i" any more')
+  const card = w.find(versionLabel())
   const done = w.button(T.done).props
-  assert.equal(i.w, px(56))
-  assert.equal(i.h, i.w)
-  assert.ok(i.x + i.w < done.x && Math.abs(i.y + i.h / 2 - (done.y + done.h / 2)) <= px(2))
-  w.press(INFO)
+  assert.ok(card.props.y < done.y, 'the card stands above "Fertig"')
+  assert.equal(done.x + done.w / 2, px(195), '"Fertig" centered')
+  assert.ok(w.has('›'))
+  w.press(versionLabel())
   assert.equal(w.url, 'page/info')
   assert.ok(w.has('Version 1.8.0'))
   assert.ok(w.has('padelpunto@mailbox.org'))
@@ -40,9 +41,9 @@ test('info (end of the options) shows version 1.8.0, the contact address and ope
   assert.equal(w.has('Toni & Claude AI'), false)
   w.press(T.back)
   assert.equal(w.url, 'page/options')
-  w.press(INFO).swipe('right')
+  w.press(versionLabel()).swipe('right')
   assert.equal(w.url, 'page/options')
-  w.press(INFO).key('back')
+  w.press(versionLabel()).key('back')
   assert.equal(w.url, 'page/options')
   w.press(T.done)
   assert.equal(w.url, 'page/start')

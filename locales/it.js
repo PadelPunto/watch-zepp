@@ -27,6 +27,7 @@ export default {
   secTeams: 'Squadre',
   secMatch: 'In partita',
   secGeneral: 'Generale',
+  secAbout: 'Info su Padel Punto',
   adv: 'Vantaggio',
   golden: 'Golden Point',
   star: 'Star Point',

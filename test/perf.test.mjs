@@ -71,7 +71,7 @@ test('idle start, options and history: at most 2 wake-ups a minute', () => {
     () => {},
     () => w.press(T.options),
     () => w.press(T.history),
-    () => w.press(T.options).press('i'),
+    () => w.press(T.options).press(T.version.replace('{v}', w.zos.packageVersion.name)),
   ]) {
     w.done()
     w = new Watch()
@@ -184,7 +184,7 @@ test('widgets per page stay within budget', () => {
   const budget = { 'page/start': 10, 'page/info': 10, 'page/serve': 10, 'page/options': 125, 'page/match': 50 }
   const count = () => w.page.widgets.length
   assert.ok(count() <= budget['page/start'])
-  w.press(T.options).press('i')
+  w.press(T.options).press(T.version.replace('{v}', w.zos.packageVersion.name))
   assert.ok(count() <= budget['page/info'])
   w.key('back')
   assert.ok(count() <= budget['page/options'], `options: ${count()}`)
@@ -203,7 +203,7 @@ test('no leaks: 100 rounds through every page leave no timers, listeners or page
   const timers = cost().pending.size
   for (let i = 0; i < 100; i++) {
     w.press(T.options).press(T.done)
-    w.press(T.options).press('i').key('back').press(T.done)
+    w.press(T.options).press(T.version.replace('{v}', w.zos.packageVersion.name)).key('back').press(T.done)
     w.press(T.history).press(T.back)
     startMatch()
     tapTeam(0)

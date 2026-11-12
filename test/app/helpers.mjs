@@ -59,10 +59,10 @@ export function startMatch(t = 0) {
   w.tick(6000) // let any hint from the start fade
 }
 
-// Info: the round "i" at the end of the options.
-export const INFO = 'i'
+// Info: the card with the version under "Über Padel Punto" at the end of the options.
+export const versionLabel = (L = T) => L.version.replace('{v}', w.zos.packageVersion.name)
 export function openInfo(L = T) {
-  w.press(L.options).press(INFO)
+  w.press(L.options).press(versionLabel(L))
   assert.equal(w.url, 'page/info')
 }
 

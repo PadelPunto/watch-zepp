@@ -2,7 +2,8 @@
 // their values on tap; name cards open the watch keyboard, color cards cycle the team colors.
 // The page scrolls. It is opened with replace() and left with replace() to the start screen
 // (button, swipe right or back key), so the start screen is rebuilt in the chosen language.
-// The round "i" left of "Fertig" opens the info page, also with replace(); it comes back here.
+// At the end, under the heading "Über Padel Punto", a card with the version opens the info page,
+// also with replace(); it comes back here.
 // At the top a grey button opens the tablet page (Padel Punto Panel), which also comes back here.
 import * as hmUI from '@zos/ui'
 import { replace } from '@zos/router'
@@ -16,6 +17,7 @@ import { tr, langLabel, resetLang, defaultNames, MAX_NAME } from '../utils/i18n'
 import { safePage, safe } from '../utils/errors'
 import { toast } from '../utils/toast'
 import { loadPanel } from '../utils/panel'
+import { appVersion } from '../utils/version'
 
 const CARD_H = 58
 const STEP = 64
@@ -25,8 +27,6 @@ const PANEL_STEP = 64
 // How long after a tap on a card its new value is written (see saveSoon()).
 const SAVE_MS = 500
 const COLOR_IDS = TEAM_COLORS.map((_, i) => i)
-// The info button's label, the same in every language.
-const INFO = 'i'
 
 // kind 'section': heading above a group; 'hint': small grey line (with `open`: only while a
 // match is open); 'cycle': tap shows the next
@@ -149,23 +149,16 @@ Page(
         }
       }
 
-      // A round grey "i" like the clock and the cone on the start screen, then "Fertig" in
-      // ball color, as big as "Zurück" on Info and History; the pair is centered.
+      // "Über Padel Punto": a heading like the others and one card with the version and an arrow,
+      // which opens the info page.
+      this.buildSection({ title: 'secAbout' }, px(y))
+      y += SECTION_H
+      this.buildAbout(px(y))
+      y += STEP
+
+      // "Fertig" in ball color, as big as "Zurück" on Info and History, centered.
       button({
-        x: px(61),
-        y: px(y + 4),
-        w: px(56),
-        h: px(56),
-        radius: px(28),
-        text: INFO,
-        text_size: px(30),
-        color: C.muted,
-        normal_color: C.pill,
-        press_color: C.tile,
-        click_func: () => replace({ url: 'page/info' }),
-      })
-      button({
-        x: px(129),
+        x: px(95),
         y: px(y + 6),
         w: px(200),
         h: px(52),
@@ -220,6 +213,21 @@ Page(
         color: code ? C.ball : 0xffffff,
       })
       tappable(card, [icon, name], C.pill, C.tile, () => replace({ url: 'page/panel' }))
+    },
+
+    buildAbout(y) {
+      const v = appVersion()
+      const card = rect({ x: px(12), y, w: px(366), h: px(CARD_H), radius: px(18), color: C.card })
+      const label = text({
+        x: px(30),
+        y,
+        w: px(300),
+        h: px(CARD_H),
+        text: v ? tr('version', { v }) : tr('info'),
+        text_size: px(25),
+      })
+      const arrow = text({ x: px(330), y, w: px(30), h: px(CARD_H), text: '›', text_size: px(34), color: C.muted })
+      tappable(card, [label, arrow], C.card, C.tile, () => replace({ url: 'page/info' }))
     },
 
     // A section heading in ball color, aligned with the card titles below it.

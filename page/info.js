@@ -1,11 +1,12 @@
-// Info: logo, app name, version, contact address and "open source · free". Opened and left with replace() from the options
+// Info: logo, app name, version, contact address and "open source · free". Opened from the card
+// under "Über Padel Punto" at the end of the options and left with replace() to them
 // (button, swipe right or back key), as the options' own swipe would otherwise go to the start. DIAG_TAPS quick taps on the logo (a big target, unlike the
 // version line) open the hidden diagnosis page.
 import * as hmUI from '@zos/ui'
 import { replace } from '@zos/router'
 import { px } from '@zos/utils'
-import { getPackageInfo } from '@zos/app'
 import { C, text, fullScreen, header, backButton, onTouch, onLeave } from '../utils/theme'
+import { appVersion } from '../utils/version'
 import { tr, APP_NAME } from '../utils/i18n'
 import { safePage } from '../utils/errors'
 
@@ -18,15 +19,6 @@ const DIAG_WINDOW_MS = 3000
 
 function options() {
   replace({ url: 'page/options' })
-}
-
-function version() {
-  try {
-    const v = getPackageInfo().version
-    return typeof v === 'string' ? v : v.name
-  } catch (e) {
-    return ''
-  }
 }
 
 Page(
@@ -44,7 +36,7 @@ Page(
       })
       const center = { x: px(12), w: px(366), align_h: hmUI.align.CENTER_H }
       text({ ...center, y: px(230), h: px(40), text: APP_NAME, text_size: px(34), color: C.ball })
-      const v = version()
+      const v = appVersion()
       text({ ...center, y: px(270), h: px(28), text: v ? tr('version', { v }) : '', text_size: px(22), color: C.muted })
       text({ ...center, y: px(312), h: px(32), text: CONTACT, text_size: px(24) })
       text({ ...center, y: px(344), h: px(26), text: OPEN_SOURCE, text_size: px(18), color: C.muted })
