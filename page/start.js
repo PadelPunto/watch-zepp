@@ -53,7 +53,13 @@ Page(
       // With a paired tablet (Padel Punto Panel) a small grey board stands right of the time, the
       // same as in the match's top bar; pairing itself is in the options.
       const board = loadPanel().code
-        ? hmUI.createWidget(hmUI.widget.IMG, { x: px(240), y: px(13), w: px(22), h: px(16), src: 'img/panel_link_off.png' })
+        ? hmUI.createWidget(hmUI.widget.IMG, {
+            x: px(240),
+            y: px(13),
+            w: px(22),
+            h: px(16),
+            src: 'img/panel_link_off.png',
+          })
         : null
       const placeBoard = () => {
         if (!board) return

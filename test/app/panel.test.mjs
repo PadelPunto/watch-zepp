@@ -90,7 +90,10 @@ test('panel: pairs with the tablet in its pairing window, sends the pair message
   w.press(T.back)
   assert.equal(w.url, 'page/options')
   assert.ok(w.has('Panel · 4711'), 'the button names the paired tablet')
-  assert.ok(w.visible().some((x) => x.type === 'IMG' && x.props.src === 'img/panel_link_on.png'), 'lime board')
+  assert.ok(
+    w.visible().some((x) => x.type === 'IMG' && x.props.src === 'img/panel_link_on.png'),
+    'lime board',
+  )
   w.press(T.done)
   assert.ok(board(), 'small board right of the time')
 })
