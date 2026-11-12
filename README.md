@@ -110,17 +110,17 @@
 > **Coming soon.** The tablet scoreboard arrives with Padel Punto 2.0 and the app Padel Punto Panel.
 > Both are being tested at the court right now and are not available yet.
 
-Put an Android tablet at the court and everyone sees the score: the free app **Padel Punto Panel**
+Put an Android tablet or phone at the court and everyone sees the score: the free app **Padel Punto Panel**
 shows it big, live from your watch over Bluetooth, in two designs. You keep counting on the watch
-as always; if the tablet is gone, nothing changes.
+as always; if Panel is gone, nothing changes.
 
-- **Pair once:** tap “Pair watch” on the tablet (it speaks the same five languages), then “Pair
+- **Pair once:** tap “Pair watch” in Panel (it speaks the same five languages), then “Pair
   panel” at the top of the watch's options – both show the same check number
 - **Then it just works:** at every match the watch connects by itself; points, games, sets,
   serve, team names and changes of ends arrive at once
-- **Private:** only your paired tablet gets the score, nothing goes to the internet
+- **Private:** only your paired Panel gets the score, nothing goes to the internet
   ([privacy policy](PRIVACY.md))
-- **Needs** Padel Punto 2.0 or newer and an Android tablet (Android 8+)
+- **Needs** Padel Punto 2.0 or newer and an Android tablet or phone (Android 8+)
 
 ## ⌚ Get it on your watch
 

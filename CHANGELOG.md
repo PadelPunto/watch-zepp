@@ -11,15 +11,16 @@ All changes to Padel Punto, newest version first.
 
 ### ✨ New
 
-- **Tablet scoreboard:** Pair the watch with a tablet running the free app Padel Punto Panel, and
-  the score of the running match shows big at the court. Tap “Pair watch” on the tablet, then on the
-  watch “Pair panel” at the top of the options and “Pair”; both show the same check number, which you confirm
-  with “Yes” on the tablet. Only then is the watch paired and says so; if the number does not
-  match, tap “No” on the watch or the tablet. Once paired, a small board next to the time on the start screen shows it, and at every match the watch connects by
-  itself: points, games, sets, serve, team names and change of ends arrive live, a small board at
-  the top of the match screen turns green while connected. If the tablet is not at the court, the
-  watch soon looks for it only once a minute, which saves battery. Nothing is sent without a
-  paired tablet, and only to it (see the [privacy policy](PRIVACY.md)). The tablet speaks the
+- **Scoreboard at the court (Padel Punto Panel):** Pair the watch with an Android tablet or phone
+  running the free app Padel Punto Panel, and the score of the running match shows big at the
+  court. Tap “Pair watch” in Panel, then on the watch “Pair panel” at the top of the options and
+  “Pair”; both show the same check number, which you confirm with “Yes” in Panel. Only then is the
+  watch paired and says so; if the number does not match, tap “No” on the watch or in Panel. Once
+  paired, a small board next to the time on the start screen shows it, and at every match the
+  watch connects by itself: points, games, sets, serve, team names and change of ends arrive live,
+  a small board at the top of the match screen turns green while connected. If Panel is not at
+  the court, the watch soon looks for it only once a minute, which saves battery. Nothing is sent
+  without a paired Panel, and only to it (see the [privacy policy](PRIVACY.md)). Panel speaks the
   same five languages as the watch.
 
 ### 🔧 Changed
