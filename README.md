@@ -74,6 +74,8 @@
 
 ## ✨ Features
 
+Every option on the watch, with its values and the padel rules behind it: **[Options explained](docs/OPTIONS.md)**
+
 **🏆 Rules**
 
 - **Scoring:** Advantage, Golden Point or Star Point
