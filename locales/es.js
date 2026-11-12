@@ -21,7 +21,6 @@ export default {
   optLang: 'Idioma',
   optVoice: 'Anunciar marcador (inglés)',
   voiceOff: 'No',
-  voiceOn: 'Sí',
   volLow: 'Bajo',
   volHigh: 'Alto',
   secRules: 'Reglas',

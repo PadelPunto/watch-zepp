@@ -21,7 +21,6 @@ export default {
   optLang: 'Language',
   optVoice: 'Score call (English)',
   voiceOff: 'Off',
-  voiceOn: 'On',
   volLow: 'Low',
   volHigh: 'High',
   secRules: 'Rules',

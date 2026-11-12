@@ -21,7 +21,6 @@ export default {
   optLang: 'Sprache',
   optVoice: 'Ansage (Englisch)',
   voiceOff: 'Aus',
-  voiceOn: 'An',
   volLow: 'Leise',
   volHigh: 'Laut',
   secRules: 'Spielregeln',

@@ -3,7 +3,15 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { T, w, saved, startMatch, points, openTraining } from './helpers.mjs'
-import { SCAN_MS, RETRY_MS, ANSWER_MS, ANSWER_GRACE_MS } from '../../utils/panel.js'
+import {
+  SCAN_MS,
+  RETRY_MS,
+  ANSWER_MS,
+  ANSWER_GRACE_MS,
+  RESCAN_MS,
+  SCAN_RETRY_MS,
+  SCAN_TRIES,
+} from '../../utils/panel.js'
 
 // The small board right of the time on the start screen (only with a paired tablet).
 const board = () => w.visible().find((x) => x.type === 'IMG' && x.props.src === 'img/panel_link_off.png')
@@ -155,6 +163,51 @@ test('panel: "Nein" on the tablet or no answer: not paired, an earlier tablet st
   assert.equal(w.url, 'page/options')
   assert.equal(w.zos.ble.scanning, false)
   assert.deepEqual(saved('panel'), { code: '4711', key })
+})
+
+test('panel: waiting for the answer scans anew, retries a scan that cannot start, needs storage', () => {
+  w.launch()
+  openPanel()
+  // the scan for the answer cannot start at once (right after the disconnect), then it can
+  w.press(T.panelPair)
+  w.zos.ble.advertise('PPP-4711+')
+  w.zos.ble.fail = 'scan'
+  settle()
+  assert.ok(w.has(T.panelCheck), 'still waiting')
+  assert.equal(w.zos.ble.scanning, false)
+  w.zos.ble.fail = null
+  w.tick(SCAN_RETRY_MS)
+  assert.ok(w.zos.ble.scanning, 'scanning after a retry')
+  // a new scan every RESCAN_MS, so a watch that reports each device once still sees the new name
+  w.zos.ble.scanning = false // the watch stopped reporting
+  w.tick(RESCAN_MS)
+  assert.ok(w.zos.ble.scanning, 'scan started anew')
+  answer('4711')
+  assert.ok(w.zos.toasts.includes(T.panelPaired))
+
+  // a scan that never starts: no answer, not paired
+  w.press(T.panelRepair)
+  w.zos.ble.advertise('PPP-2093+')
+  w.zos.ble.fail = 'scan'
+  settle()
+  w.flush()
+  assert.ok(w.has(T.panelCheck))
+  settle(SCAN_RETRY_MS * SCAN_TRIES)
+  w.flush()
+  assert.ok(w.zos.toasts.includes(T.panelNoAnswer))
+  w.zos.ble.fail = null
+  assert.equal(saved('panel').code, '4711')
+
+  // storage full when "Passt" arrives: "Koppeln ging nicht", the earlier tablet stays
+  w.zos.toasts.length = 0
+  w.press(T.panelRepair)
+  w.zos.ble.advertise('PPP-2093+')
+  settle()
+  globalThis.zosFull = true
+  answer('2093')
+  globalThis.zosFull = false
+  assert.ok(w.zos.toasts.includes(T.panelFailed))
+  assert.equal(saved('panel').code, '4711')
 })
 
 test('panel: no tablet in its pairing window, a failed connection or write: a message, nothing saved', () => {

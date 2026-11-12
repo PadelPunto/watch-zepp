@@ -22,6 +22,12 @@ const PAIRING = /^PPP-(\d{4})\+$/
 // "+" right after the pair message is still the old advertisement (the tablet renames a moment later).
 export const ANSWER_MS = 62000
 export const ANSWER_GRACE_MS = 4000
+// While waiting the scan starts anew this often, in case the watch reports a device only once per
+// scan and would miss its new name; a scan that cannot start right after the disconnect is
+// tried again SCAN_RETRY_MS later, SCAN_TRIES times at most.
+export const RESCAN_MS = 4000
+export const SCAN_RETRY_MS = 500
+export const SCAN_TRIES = 5
 
 // { code: '4711' or null, key: this watch's key or null }. The key is made at the first pairing
 // and kept when the tablet is forgotten, so the watch stays the same watch for the tablet.
@@ -79,7 +85,7 @@ export function newCheck() {
 }
 
 // Looks for a tablet in its pairing window, connects and sends the pair message. The code is not
-// kept yet (see awaitAnswer), only the watch key. onDone gets { ok: true, code, n } or
+// kept yet (see awaitAnswer), only the watch key. onDone gets { ok: true, code, n, key } or
 // { ok: false, why: 'none' } (nothing found within SCAN_MS) / { ok: false, why: 'failed' }.
 // Returns a function that cancels the pairing (onDone is not called then).
 export function pair(onDone) {
@@ -154,7 +160,7 @@ function buildProfile(me) {
   ble.mstOnCharaWriteComplete(
     safe('panelWrite', (r) => {
       if (run !== me) return
-      me.finish(r.status === 0 ? { ok: true, code: me.code, n: me.n } : { ok: false, why: 'failed' })
+      me.finish(r.status === 0 ? { ok: true, code: me.code, n: me.n, key: me.key } : { ok: false, why: 'failed' })
     }),
   )
   setTimeout(() => {
@@ -187,36 +193,46 @@ function buildProfile(me) {
 }
 
 // After the pair message: waits for the tablet's answer in its name. onDone gets 'yes' ("Passt":
-// "PPP-<code>=<n>", the code is kept now), 'no' ("Nein" opened the window again: "PPP-<code>+") or
-// 'none' (no answer within ANSWER_MS: the tablet's window closed, or it is out of reach). Returns a
-// function that stops waiting (onDone is not called then).
-export function awaitAnswer(code, n, onDone) {
+// "PPP-<code>=<n>", the code is kept now with the watch key), 'no' ("Nein" opened the window again:
+// "PPP-<code>+"), 'none' (no answer within ANSWER_MS: the tablet's window closed, or it is out of
+// reach) or 'failed' (the answer came, but storage is full). Returns a function that stops
+// waiting (onDone is not called then).
+export function awaitAnswer(code, n, key, onDone) {
   stop()
-  const me = { connectId: null, profile: null, timer: null }
+  const me = { connectId: null, profile: null, timer: null, scanTimer: null }
   run = me
   const yes = 'PPP-' + code + '=' + n
   const again = 'PPP-' + code + '+'
   const from = Date.now()
   const finish = (answer) => {
     if (run !== me) return
-    if (answer === 'yes') write('panel', { code, key: loadPanel().key })
+    if (answer === 'yes' && !write('panel', { code, key })) answer = 'failed'
     stop()
     onDone(answer)
   }
-  const ok = ble.mstStartScan(
-    safe('panelAnswer', (result) => {
-      if (run !== me) return
-      const name = (result && result.dev_name) || ''
-      if (name === yes) finish('yes')
-      else if (name === again && Date.now() - from > ANSWER_GRACE_MS) finish('no')
-    }),
-  )
-  if (!ok) {
-    run = null
-    onDone('none')
-    return () => {}
+  const seen = safe('panelAnswer', (result) => {
+    if (run !== me) return
+    const name = (result && result.dev_name) || ''
+    if (name === yes) finish('yes')
+    else if (name === again && Date.now() - from > ANSWER_GRACE_MS) finish('no')
+  })
+  // mstStartScan takes only the callback (see pair); a new scan every RESCAN_MS.
+  let tries = 0
+  const scan = () => {
+    if (run !== me) return
+    try {
+      ble.mstStopScan()
+    } catch (e) {
+      // not scanning yet
+    }
+    if (ble.mstStartScan(seen)) {
+      tries = 0
+      me.scanTimer = setTimeout(scan, RESCAN_MS)
+    } else if (++tries < SCAN_TRIES) me.scanTimer = setTimeout(scan, SCAN_RETRY_MS)
+    else finish('none')
   }
   me.timer = setTimeout(() => finish('none'), ANSWER_MS)
+  scan()
   return () => {
     if (run === me) stop()
   }
@@ -228,6 +244,7 @@ function stop() {
   run = null
   if (!me) return
   clearTimeout(me.timer)
+  clearTimeout(me.scanTimer)
   try {
     ble.mstStopScan()
     if (me.profile !== null) ble.mstDestroyProfileInstance(me.profile)

@@ -21,7 +21,6 @@ export default {
   optLang: 'Lingua',
   optVoice: 'Annuncio punteggio (inglese)',
   voiceOff: 'No',
-  voiceOn: 'Sì',
   volLow: 'Basso',
   volHigh: 'Alto',
   secRules: 'Regole',

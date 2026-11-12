@@ -4,7 +4,8 @@ Last updated: 2026-11-11
 
 Padel Punto is a padel score counter for Amazfit watches with Zepp OS. It is free, open source
 and made by one hobby developer. **Padel Punto does not collect or share any data.** The only
-thing it ever sends is the score to your own tablet, if you pair one (see below).
+thing it ever sends is the score to your own tablet or phone running Padel Punto Panel, if you
+pair one (see below).
 
 ## What the app uses
 
@@ -13,15 +14,16 @@ thing it ever sends is the score to your own tablet, if you pair one (see below)
 | Heart rate (`data:user.hd.heart_rate`) | Shows your current heart rate at the top of the match screen. Can be switched off in the options (“Heart rate in match”). | Shown on the watch only. Not saved, not sent. |
 | Device info (`data:os.device.info`) | Shows the watch model and screen size on the hidden diagnosis page (for bug reports). | Shown on the watch only. Not saved, not sent. |
 | Alarms (`device:os.alarm`) | The court timer: a reminder before your court booking ends, even with the app closed. | Set on the watch only. |
-| Bluetooth (no permission needed on Zepp OS) | Only if you pair a tablet with the Padel Punto Panel app: sends the score of the running match to it. | Straight to your paired tablet nearby, nothing else. See below. |
+| Bluetooth (no permission needed on Zepp OS) | Only if you pair a tablet or phone with the Padel Punto Panel app: sends the score of the running match to it. | Straight to your paired device nearby, nothing else. See below. |
 
 ## Tablet scoreboard (Padel Punto Panel)
 
-You can pair the watch with a tablet running the free app Padel Punto Panel, which shows the score
-big at the court. Nothing is sent unless you pair a tablet yourself.
+You can pair the watch with a tablet or phone running the free app Padel Punto Panel, which shows
+the score big at the court. Below, “tablet” stands for either. Nothing is sent unless you pair one
+yourself.
 
 - **Pairing:** you start it on the tablet, and the watch and the tablet show the same check
-  number. The watch remembers the tablet's code, the tablet remembers a random key of the watch
+  number, which you confirm on the tablet. The watch remembers the tablet's code, the tablet remembers a random key of the watch
   and its model name (e.g. “Bip 6”). You can forget the pairing on both.
 - **During a match** the watch sends the score directly to the paired tablet over Bluetooth
   Low Energy: points, games, sets, serving team, team names (if you entered any), the match

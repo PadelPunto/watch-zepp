@@ -36,8 +36,8 @@ function bigButton(y, x, w, label, primary, onClick, color) {
 
 Page(
   safePage('panel', {
-    // params (JSON, from this page's own replace()): { n, code } = pair message sent to the tablet
-    // PPP-<code>, show the check number n and wait for "Passt" there.
+    // params (JSON, from this page's own replace()): { n, code, key } = pair message sent to the
+    // tablet PPP-<code> with the watch key, show the check number n and wait for "Passt" there.
     onInit(params) {
       let p = {}
       try {
@@ -47,6 +47,7 @@ Page(
       }
       this.check = p.n || 0
       this.pending = typeof p.code === 'string' && /^\d{4}$/.test(p.code) ? p.code : null
+      this.key = typeof p.key === 'string' && /^[0-9a-z]{8}$/.test(p.key) ? p.key : null
     },
 
     build() {
@@ -56,7 +57,7 @@ Page(
       const { code } = loadPanel()
       const center = { x: px(24), w: px(342), align_h: hmUI.align.CENTER_H }
 
-      if (this.pending && this.check) {
+      if (this.pending && this.check && this.key) {
         text({
           ...center,
           y: px(96),
@@ -70,9 +71,9 @@ Page(
         text({ ...center, y: px(288), h: px(30), text: panelName(this.pending), text_size: px(22), color: C.muted })
         // "Nein": the numbers differ, so the watch stops waiting and does not pair.
         bigButton(326, 12, 366, tr('panelNo'), false, () => this.refuse())
-        this.stopWait = awaitAnswer(this.pending, this.check, (answer) => {
+        this.stopWait = awaitAnswer(this.pending, this.check, this.key, (answer) => {
           this.stopWait = null
-          toast(tr(answer === 'yes' ? 'panelPaired' : answer === 'no' ? 'panelRefused' : 'panelNoAnswer'))
+          toast(tr({ yes: 'panelPaired', no: 'panelRefused', none: 'panelNoAnswer', failed: 'panelFailed' }[answer]))
           replace({ url: 'page/panel' })
         })
         return
@@ -121,7 +122,10 @@ Page(
         this.stopPair = null
         if (!result.ok) toast(result.why === 'none' ? tr('panelNone') : tr('panelFailed'))
         // Built anew, so the page shows the new state (paired: the check number first).
-        replace({ url: 'page/panel', params: result.ok ? { n: result.n, code: result.code } : undefined })
+        replace({
+          url: 'page/panel',
+          params: result.ok ? { n: result.n, code: result.code, key: result.key } : undefined,
+        })
       })
     },
 
