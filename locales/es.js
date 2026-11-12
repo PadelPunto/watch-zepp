@@ -164,7 +164,7 @@ export default {
   draw: 'Empate',
   americanoN: 'Americano {n}',
   panel: 'Panel',
-  panelHow: "Toca 'Vincular reloj' en la tablet y vincula aquí.",
+  panelHow: "Toca 'Vincular reloj' en la app Panel y vincula aquí.",
   panelPair: 'Vincular',
   panelButton: 'Vincular panel',
   panelSearch: 'Buscando tablet …',

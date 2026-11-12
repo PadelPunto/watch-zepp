@@ -164,7 +164,7 @@ export default {
   draw: 'Égalité',
   americanoN: 'Americano {n}',
   panel: 'Panel',
-  panelHow: "Touchez 'Associer la montre' sur la tablette, puis associez ici.",
+  panelHow: "Touchez 'Associer la montre' dans l'app Panel, puis associez ici.",
   panelPair: 'Associer',
   panelButton: 'Associer le panel',
   panelSearch: 'Recherche de la tablette …',

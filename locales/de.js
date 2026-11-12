@@ -164,7 +164,7 @@ export default {
   draw: 'Unentschieden',
   americanoN: 'Americano {n}',
   panel: 'Panel',
-  panelHow: "Am Tablet 'Uhr koppeln' tippen, dann hier koppeln.",
+  panelHow: "In der Panel-App 'Uhr koppeln' tippen, dann hier koppeln.",
   panelPair: 'Koppeln',
   panelButton: 'Panel koppeln',
   panelSearch: 'Suche Tablet …',

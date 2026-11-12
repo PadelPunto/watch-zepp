@@ -164,7 +164,7 @@ export default {
   draw: 'Draw',
   americanoN: 'Americano {n}',
   panel: 'Panel',
-  panelHow: "Tap 'Pair watch' on the tablet, then pair here.",
+  panelHow: "Tap 'Pair watch' in the Panel app, then pair here.",
   panelPair: 'Pair',
   panelButton: 'Pair panel',
   panelSearch: 'Looking for tablet …',

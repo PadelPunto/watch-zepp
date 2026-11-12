@@ -164,7 +164,7 @@ export default {
   draw: 'Pareggio',
   americanoN: 'Americano {n}',
   panel: 'Panel',
-  panelHow: "Tocca 'Associa orologio' sul tablet, poi associa qui.",
+  panelHow: "Tocca 'Associa orologio' nell'app Panel, poi associa qui.",
   panelPair: 'Associa',
   panelButton: 'Associa panel',
   panelSearch: 'Cerco il tablet …',
