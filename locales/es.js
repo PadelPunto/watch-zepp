@@ -175,4 +175,7 @@ export default {
   panelNone: 'Ninguna tablet lista para vincular',
   panelFailed: 'No se pudo vincular',
   panelForgot: 'Tablet olvidada',
+  panelPaired: 'Vinculada',
+  panelRefused: 'Rechazado en la tableta',
+  panelNoAnswer: 'Sin respuesta de la tableta',
 }

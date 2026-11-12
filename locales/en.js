@@ -175,4 +175,7 @@ export default {
   panelNone: 'No tablet ready to pair',
   panelFailed: 'Pairing failed',
   panelForgot: 'Tablet forgotten',
+  panelPaired: 'Paired',
+  panelRefused: 'Declined on the tablet',
+  panelNoAnswer: 'No answer from the tablet',
 }

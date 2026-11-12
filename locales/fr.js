@@ -175,4 +175,7 @@ export default {
   panelNone: 'Aucune tablette prête à associer',
   panelFailed: 'Association impossible',
   panelForgot: 'Tablette oubliée',
+  panelPaired: 'Associée',
+  panelRefused: 'Refusé sur la tablette',
+  panelNoAnswer: 'Pas de réponse de la tablette',
 }

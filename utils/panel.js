@@ -3,8 +3,9 @@
 // master), so the watch always starts the connection, but pairing starts on the tablet: "Uhr
 // koppeln" opens a pairing window, and the tablet then advertises as "PPP-4711+" instead of
 // "PPP-4711". The watch takes the first tablet it sees in that state, connects, writes a pair
-// message with its own key and remembers the code. The tablet keeps the key and from then on only
-// takes that watch.
+// message with its own key and shows a check number. Only when "Passt" is tapped on the tablet does
+// it keep the key and answer in its name ("PPP-4711=27" for a while, 27 = the check number); the
+// watch waits for that answer (awaitAnswer) and only then remembers the code.
 import * as ble from '@zos/ble'
 import { getDeviceInfo } from '@zos/device'
 import { read, write, remove } from './files'
@@ -17,6 +18,10 @@ export const SCAN_MS = 15000
 export const CONNECT_MS = 10000
 // "PPP-" and four digits; a "+" at the end means the pairing window is open.
 const PAIRING = /^PPP-(\d{4})\+$/
+// How long the watch waits for "Passt" on the tablet (its pairing window is 60 s), and how long a
+// "+" right after the pair message is still the old advertisement (the tablet renames a moment later).
+export const ANSWER_MS = 62000
+export const ANSWER_GRACE_MS = 4000
 
 // { code: '4711' or null, key: this watch's key or null }. The key is made at the first pairing
 // and kept when the tablet is forgotten, so the watch stays the same watch for the tablet.
@@ -73,7 +78,8 @@ export function newCheck() {
   return 10 + Math.floor(Math.random() * 90)
 }
 
-// Looks for a tablet in its pairing window, connects and pairs. onDone gets { ok: true, code, n } or
+// Looks for a tablet in its pairing window, connects and sends the pair message. The code is not
+// kept yet (see awaitAnswer), only the watch key. onDone gets { ok: true, code, n } or
 // { ok: false, why: 'none' } (nothing found within SCAN_MS) / { ok: false, why: 'failed' }.
 // Returns a function that cancels the pairing (onDone is not called then).
 export function pair(onDone) {
@@ -83,8 +89,8 @@ export function pair(onDone) {
   const finish = (result) => {
     if (run !== me) return
     if (result.ok) {
-      const key = loadPanel().key || me.key
-      write('panel', { code: me.code, key })
+      const saved = loadPanel()
+      write('panel', { code: saved.code, key: saved.key || me.key })
     }
     stop()
     onDone(result)
@@ -180,6 +186,42 @@ function buildProfile(me) {
   }, 50)
 }
 
+// After the pair message: waits for the tablet's answer in its name. onDone gets 'yes' ("Passt":
+// "PPP-<code>=<n>", the code is kept now), 'no' ("Nein" opened the window again: "PPP-<code>+") or
+// 'none' (no answer within ANSWER_MS: the tablet's window closed, or it is out of reach). Returns a
+// function that stops waiting (onDone is not called then).
+export function awaitAnswer(code, n, onDone) {
+  stop()
+  const me = { connectId: null, profile: null, timer: null }
+  run = me
+  const yes = 'PPP-' + code + '=' + n
+  const again = 'PPP-' + code + '+'
+  const from = Date.now()
+  const finish = (answer) => {
+    if (run !== me) return
+    if (answer === 'yes') write('panel', { code, key: loadPanel().key })
+    stop()
+    onDone(answer)
+  }
+  const ok = ble.mstStartScan(
+    safe('panelAnswer', (result) => {
+      if (run !== me) return
+      const name = (result && result.dev_name) || ''
+      if (name === yes) finish('yes')
+      else if (name === again && Date.now() - from > ANSWER_GRACE_MS) finish('no')
+    }),
+  )
+  if (!ok) {
+    run = null
+    onDone('none')
+    return () => {}
+  }
+  me.timer = setTimeout(() => finish('none'), ANSWER_MS)
+  return () => {
+    if (run === me) stop()
+  }
+}
+
 // Stops scanning, closes the connection and drops the callbacks.
 function stop() {
   const me = run
@@ -209,8 +251,8 @@ export const END_MS = 1500
 
 let link = null
 
-// Keeps the match connected to the paired tablet: searches for "PPP-<code>" (with or without
-// "+"), connects, and sends sync() at once; after a loss it searches again. onState gets 'search'
+// Keeps the match connected to the paired tablet: searches for "PPP-<code>" (also with "+" or
+// with the answer "=<n>" after a pairing), connects, and sends sync() at once; after a loss it searches again. onState gets 'search'
 // or 'on'. Returns { send(text), stop() }, or null without a paired tablet. Counting never waits
 // for any of this; only the latest message is kept, as every message carries the whole score.
 export function panelLink({ onState, sync }) {
@@ -218,7 +260,7 @@ export function panelLink({ onState, sync }) {
   if (!code || !key) return null
   stopLink()
   const me = {
-    names: ['PPP-' + code, 'PPP-' + code + '+'],
+    name: new RegExp('^PPP-' + code + '(\\+|=\\d\\d)?$'),
     onState,
     sync,
     dev: null,
@@ -258,7 +300,7 @@ function linkScan(me) {
   me.dev = null
   const ok = ble.mstStartScan(
     safe('linkScan', (result) => {
-      if (link !== me || me.dev || !me.names.includes((result && result.dev_name) || '')) return
+      if (link !== me || me.dev || !me.name.test((result && result.dev_name) || '')) return
       me.dev = result.dev_addr
       ble.mstStopScan()
       clearTimeout(me.timer)

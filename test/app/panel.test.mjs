@@ -3,7 +3,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { T, w, saved, startMatch, points, openTraining } from './helpers.mjs'
-import { SCAN_MS, RETRY_MS } from '../../utils/panel.js'
+import { SCAN_MS, RETRY_MS, ANSWER_MS, ANSWER_GRACE_MS } from '../../utils/panel.js'
 
 const ball = () => w.visible().find((b) => b.type === 'BUTTON' && /ball_panel/.test(b.props.normal_src || ''))
 function openPanel() {
@@ -16,14 +16,16 @@ function openPanel() {
 function settle(ms = 600) {
   for (let t = 0; t < ms; t += 50) w.tick(50)
 }
+// The tablet's answer to the pair message just written: "Passt" puts "=<check number>" in its name.
+function answer(code) {
+  w.zos.ble.advertise('PPP-' + code + '=' + JSON.parse(w.zos.ble.writes.at(-1)).n)
+  w.flush()
+}
 function pairWith(name, label = T.panelPair) {
   w.press(label)
   w.zos.ble.advertise(name)
   settle()
-  if (w.has(T.panelCheck)) {
-    w.press(T.ok)
-    openPanel()
-  }
+  if (w.has(T.panelCheck)) answer(name.slice(4, 8))
 }
 
 test('panel: the ball shows the board, opens the tablet page with an explanation and "Koppeln"', () => {
@@ -53,7 +55,7 @@ test('panel: pairs with the tablet in its pairing window, sends the pair message
   assert.equal(w.zos.ble.writes.length, 0, 'only a tablet with "+" is taken')
   w.zos.ble.advertise('PPP-4711+')
   settle()
-  assert.equal(w.zos.ble.scanning, false)
+  assert.ok(w.zos.ble.scanning, 'scanning again, now for the answer')
   assert.equal(w.zos.ble.writes.length, 1)
   const msg = JSON.parse(w.zos.ble.writes[0])
   assert.equal(msg.v, 1)
@@ -62,13 +64,20 @@ test('panel: pairs with the tablet in its pairing window, sends the pair message
   assert.equal(msg.dn, w.zos.device.deviceName)
   assert.ok(Number.isInteger(msg.n) && msg.n >= 10 && msg.n <= 99, 'check number')
   assert.equal(w.zos.ble.connections, 0, 'connection closed after pairing')
-  assert.deepEqual(saved('panel'), { code: '4711', key: msg.k })
+  assert.deepEqual(saved('panel'), { code: null, key: msg.k }, 'not paired before "Passt" on the tablet')
   assert.equal(w.url, 'page/panel')
   assert.ok(w.has(T.panelCheck), 'compare with the tablet')
   assert.ok(w.has(String(msg.n)), 'the check number is shown')
-  w.press(T.ok)
-  assert.equal(w.url, 'page/start', 'OK goes back to the start screen')
-  openPanel()
+  assert.ok(w.zos.ble.scanning, 'waits for the answer in the name')
+  w.zos.ble.advertise('PPP-4711') // the tablet renamed, nobody tapped yet
+  w.zos.ble.advertise('PPP-4711=' + (msg.n === 99 ? 10 : msg.n + 1)) // another watch's number
+  w.zos.ble.advertise('PPP-5555=' + msg.n) // another tablet
+  assert.ok(w.has(T.panelCheck))
+  answer('4711')
+  assert.ok(w.zos.toasts.includes(T.panelPaired))
+  assert.deepEqual(saved('panel'), { code: '4711', key: msg.k })
+  assert.equal(w.zos.ble.scanning, false)
+  assert.equal(w.url, 'page/panel')
   assert.equal(w.has(T.panelCheck), false)
   assert.ok(w.has('PPP-4711'))
   assert.ok(w.has(T.panelRepair))
@@ -88,11 +97,53 @@ test('panel: "Nein" at the check number forgets the tablet again and keeps the w
   assert.ok(w.has(T.panelCheck))
   w.press(T.panelNo)
   assert.equal(w.url, 'page/panel')
+  assert.equal(w.zos.ble.scanning, false, 'stops waiting')
   assert.deepEqual(saved('panel'), { code: null, key: k })
   assert.equal(w.has(T.panelCheck), false)
   assert.ok(w.has(T.panelPair), 'ready to pair again')
   w.press(T.back)
   assert.equal(ball().props.normal_src, 'img/ball_panel.png', 'not paired')
+})
+
+test('panel: "Nein" on the tablet or no answer: not paired, an earlier tablet stays', () => {
+  w.launch()
+  openPanel()
+  pairWith('PPP-4711+')
+  const key = saved('panel').key
+  assert.deepEqual(saved('panel'), { code: '4711', key })
+
+  // "Nein" on the tablet opens its window again: "+" once the old advertisement is over
+  w.press(T.panelRepair)
+  w.zos.ble.advertise('PPP-2093+')
+  settle()
+  assert.ok(w.has(T.panelCheck))
+  w.zos.ble.advertise('PPP-2093+') // still the old advertisement
+  assert.ok(w.has(T.panelCheck))
+  w.tick(ANSWER_GRACE_MS)
+  w.zos.ble.advertise('PPP-2093+')
+  w.flush()
+  assert.ok(w.zos.toasts.includes(T.panelRefused))
+  assert.deepEqual(saved('panel'), { code: '4711', key }, 'the paired tablet stays')
+  assert.ok(w.has('PPP-4711'))
+
+  // no answer: the tablet's window closed or it is out of reach
+  w.press(T.panelRepair)
+  w.zos.ble.advertise('PPP-2093+')
+  settle()
+  assert.ok(w.has(T.panelCheck))
+  w.tick(ANSWER_MS + 100)
+  assert.ok(w.zos.toasts.includes(T.panelNoAnswer))
+  assert.equal(w.zos.ble.scanning, false)
+  assert.deepEqual(saved('panel'), { code: '4711', key })
+
+  // leaving the page while waiting stops it
+  w.press(T.panelRepair)
+  w.zos.ble.advertise('PPP-2093+')
+  settle()
+  w.swipe('right')
+  assert.equal(w.url, 'page/start')
+  assert.equal(w.zos.ble.scanning, false)
+  assert.deepEqual(saved('panel'), { code: '4711', key })
 })
 
 test('panel: no tablet in its pairing window, a failed connection or write: a message, nothing saved', () => {
@@ -227,6 +278,17 @@ test('match: connects to the paired tablet, sends the score on connect and after
   assert.equal(m.sw, undefined, 'no change of ends on undo')
   assert.deepEqual(m.p, ['40', '0'])
   assert.deepEqual(m.g, [0, 0])
+})
+
+test('match: the tablet is also found with "+" or with its pairing answer in the name', () => {
+  pairedMatch()
+  w.zos.ble.advertise('PPP-47112') // another code that starts the same
+  w.zos.ble.advertise('PPP-4711=2') // not a whole answer
+  settle()
+  assert.equal(w.zos.ble.writes.length, 0)
+  w.zos.ble.advertise('PPP-4711=27')
+  settle()
+  assert.equal(sent().e, 'sync')
 })
 
 test('match: deuce hint as a key; a set as {g}; the match winner', () => {

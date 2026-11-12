@@ -175,4 +175,7 @@ export default {
   panelNone: 'Kein Tablet zum Koppeln gefunden',
   panelFailed: 'Koppeln ging nicht',
   panelForgot: 'Tablet vergessen',
+  panelPaired: 'Gekoppelt',
+  panelRefused: 'Am Tablet abgelehnt',
+  panelNoAnswer: 'Keine Antwort vom Tablet',
 }
