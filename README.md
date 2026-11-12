@@ -98,7 +98,7 @@
 - **History** of the last 30 matches
 - **Languages:** English, German, Spanish, Italian and French
 - **Battery-friendly:** redraws only what changes, wakes the watch once a minute
-- **Diagnostics:** tap the logo on the info page (Options → i) 5 times for watch, storage and error log
+- **Diagnostics:** tap the logo on the info page (Options → About Padel Punto) 5 times for watch, storage and error log
 
 ## 📺 Tablet scoreboard
 
