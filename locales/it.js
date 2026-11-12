@@ -68,7 +68,6 @@ export default {
   abandoned: 'Interrotta',
   info: 'Info',
   version: 'Versione {v}',
-  openSource: 'Open source · gratuita',
   optSwitch: 'Avviso cambio campo',
   switchOn: 'Vibra due volte',
   switchOff: 'Mostra soltanto',

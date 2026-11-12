@@ -11,6 +11,8 @@ import { safePage } from '../utils/errors'
 
 // The project's address for bug reports and questions (also in the store listing and on GitHub).
 const CONTACT = 'padelpunto@mailbox.org'
+// The same in every language, like the app name.
+const OPEN_SOURCE = 'Open source · free'
 const DIAG_TAPS = 5
 const DIAG_WINDOW_MS = 3000
 
@@ -45,7 +47,7 @@ Page(
       const v = version()
       text({ ...center, y: px(270), h: px(28), text: v ? tr('version', { v }) : '', text_size: px(22), color: C.muted })
       text({ ...center, y: px(312), h: px(32), text: CONTACT, text_size: px(24) })
-      text({ ...center, y: px(344), h: px(26), text: tr('openSource'), text_size: px(18), color: C.muted })
+      text({ ...center, y: px(344), h: px(26), text: OPEN_SOURCE, text_size: px(18), color: C.muted })
 
       let taps = []
       onTouch([logo], {

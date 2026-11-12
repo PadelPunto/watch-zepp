@@ -68,7 +68,6 @@ export default {
   abandoned: 'Abandonado',
   info: 'Información',
   version: 'Versión {v}',
-  openSource: 'Código abierto · gratis',
   optSwitch: 'Aviso cambio de lado',
   switchOn: 'Vibrar dos veces',
   switchOff: 'Solo mostrar',

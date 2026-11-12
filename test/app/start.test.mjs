@@ -36,7 +36,7 @@ test('info (end of the options) shows version 1.8.0, the contact address and ope
   assert.equal(w.url, 'page/info')
   assert.ok(w.has('Version 1.8.0'))
   assert.ok(w.has('padelpunto@mailbox.org'))
-  assert.ok(w.has(T.openSource))
+  assert.ok(w.has('Open source · free'))
   assert.equal(w.has('Toni & Claude AI'), false)
   w.press(T.back)
   assert.equal(w.url, 'page/options')
