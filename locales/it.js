@@ -163,7 +163,7 @@ export default {
   lastPoint: 'Ultimo punto',
   draw: 'Pareggio',
   americanoN: 'Americano {n}',
-  panel: 'Tablet',
+  panel: 'Panel',
   panelHow: "Tocca 'Associa orologio' sul tablet, poi associa qui.",
   panelPair: 'Associa',
   panelButton: 'Associa panel',

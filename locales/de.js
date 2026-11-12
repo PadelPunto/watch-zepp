@@ -163,7 +163,7 @@ export default {
   lastPoint: 'Letzter Punkt',
   draw: 'Unentschieden',
   americanoN: 'Americano {n}',
-  panel: 'Tablet',
+  panel: 'Panel',
   panelHow: "Am Tablet 'Uhr koppeln' tippen, dann hier koppeln.",
   panelPair: 'Koppeln',
   panelButton: 'Panel koppeln',

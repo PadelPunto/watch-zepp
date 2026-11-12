@@ -163,7 +163,7 @@ export default {
   lastPoint: 'Último punto',
   draw: 'Empate',
   americanoN: 'Americano {n}',
-  panel: 'Tablet',
+  panel: 'Panel',
   panelHow: "Toca 'Vincular reloj' en la tablet y vincula aquí.",
   panelPair: 'Vincular',
   panelButton: 'Vincular panel',

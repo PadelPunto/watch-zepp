@@ -163,7 +163,7 @@ export default {
   lastPoint: 'Dernier point',
   draw: 'Égalité',
   americanoN: 'Americano {n}',
-  panel: 'Tablette',
+  panel: 'Panel',
   panelHow: "Touchez 'Associer la montre' sur la tablette, puis associez ici.",
   panelPair: 'Associer',
   panelButton: 'Associer le panel',

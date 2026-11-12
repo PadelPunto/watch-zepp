@@ -163,7 +163,7 @@ export default {
   lastPoint: 'Last point',
   draw: 'Draw',
   americanoN: 'Americano {n}',
-  panel: 'Tablet',
+  panel: 'Panel',
   panelHow: "Tap 'Pair watch' on the tablet, then pair here.",
   panelPair: 'Pair',
   panelButton: 'Pair panel',
