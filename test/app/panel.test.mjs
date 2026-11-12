@@ -7,11 +7,11 @@ import { SCAN_MS, RETRY_MS, ANSWER_MS, ANSWER_GRACE_MS } from '../../utils/panel
 
 // The small board right of the time on the start screen (only with a paired tablet).
 const board = () => w.visible().find((x) => x.type === 'IMG' && x.props.src === 'img/panel_link_off.png')
-// The tablet button at the top of the options: "Tablet koppeln", or "Tablet · 4711" when paired.
+// The tablet button at the top of the options: "Panel koppeln", or "Panel · 4711" when paired.
 function openPanel() {
   if (w.url !== 'page/options') w.press(T.options)
   const code = w.files.has('panel.json') ? saved('panel').code : null
-  w.press(code ? T.panel + ' · ' + code : T.panelButton)
+  w.press(code ? 'Panel · ' + code : T.panelButton)
   assert.equal(w.url, 'page/panel')
 }
 // Connect, profile and write each answer a moment later; time runs in small steps, so timers set
@@ -31,7 +31,7 @@ function pairWith(name, label = T.panelPair) {
   if (w.has(T.panelCheck)) answer(name.slice(4, 8))
 }
 
-test('panel: "Tablet koppeln" at the top of the options opens the tablet page with an explanation', () => {
+test('panel: "Panel koppeln" at the top of the options opens the tablet page with an explanation', () => {
   w.launch()
   assert.equal(board(), undefined, 'no board on the start screen without a tablet')
   w.press(T.options)
@@ -89,7 +89,7 @@ test('panel: pairs with the tablet in its pairing window, sends the pair message
   assert.ok(w.has(T.panelForget))
   w.press(T.back)
   assert.equal(w.url, 'page/options')
-  assert.ok(w.has(T.panel + ' · 4711'), 'the button names the paired tablet')
+  assert.ok(w.has('Panel · 4711'), 'the button names the paired tablet')
   assert.ok(w.visible().some((x) => x.type === 'IMG' && x.props.src === 'img/panel_link_on.png'), 'lime board')
   w.press(T.done)
   assert.ok(board(), 'small board right of the time')

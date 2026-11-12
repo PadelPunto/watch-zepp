@@ -115,7 +115,7 @@ shows it big, live from your watch over Bluetooth, in two designs. You keep coun
 as always; if the tablet is gone, nothing changes.
 
 - **Pair once:** tap “Pair watch” on the tablet (it speaks the same five languages), then “Pair
-  tablet” at the top of the watch's options – both show the same check number
+  panel” at the top of the watch's options – both show the same check number
 - **Then it just works:** at every match the watch connects by itself; points, games, sets,
   serve, team names and changes of ends arrive at once
 - **Private:** only your paired tablet gets the score, nothing goes to the internet

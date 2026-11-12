@@ -194,11 +194,11 @@ Page(
       })
     },
 
-    // "Tablet koppeln" as a grey pill like "Optionen" / "Verlauf" on the start screen, with the
-    // board of the match's top bar; with a paired tablet board and label turn lime: "Tablet · 4711".
+    // "Panel koppeln" as a grey pill like "Optionen" / "Verlauf" on the start screen, with the
+    // board of the match's top bar; with a paired tablet board and label turn lime: "Panel · 4711".
     buildPanel(y) {
       const { code } = loadPanel()
-      const label = code ? tr('panel') + ' · ' + code : tr('panelButton')
+      const label = code ? 'Panel · ' + code : tr('panelButton')
       const fit = fitText(label, px(280), [24, 22, 20].map(px))
       const tw = hmUI.getTextLayout(fit.text, { text_size: fit.size, text_width: px(330), wrapped: 0 }).width
       const left = px(195) - Math.round((px(22) + px(10) + tw) / 2)

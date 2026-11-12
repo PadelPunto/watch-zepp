@@ -13,7 +13,7 @@ All changes to Padel Punto, newest version first.
 
 - **Tablet scoreboard:** Pair the watch with a tablet running the free app Padel Punto Panel, and
   the score of the running match shows big at the court. Tap “Pair watch” on the tablet, then on the
-  watch “Pair tablet” at the top of the options and “Pair”; both show the same check number, which you confirm
+  watch “Pair panel” at the top of the options and “Pair”; both show the same check number, which you confirm
   with “Yes” on the tablet. Only then is the watch paired and says so; if the number does not
   match, tap “No” on the watch or the tablet. Once paired, a small board next to the time on the start screen shows it, and at every match the watch connects by
   itself: points, games, sets, serve, team names and change of ends arrive live, a small board at

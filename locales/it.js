@@ -166,7 +166,7 @@ export default {
   panel: 'Tablet',
   panelHow: "Tocca 'Associa orologio' sul tablet, poi associa qui.",
   panelPair: 'Associa',
-  panelButton: 'Associa tablet',
+  panelButton: 'Associa panel',
   panelSearch: 'Cerco il tablet …',
   panelPairedWith: 'Associato a',
   panelRepair: 'Associa di nuovo',

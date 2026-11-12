@@ -166,7 +166,7 @@ export default {
   panel: 'Tablet',
   panelHow: "Tap 'Pair watch' on the tablet, then pair here.",
   panelPair: 'Pair',
-  panelButton: 'Pair tablet',
+  panelButton: 'Pair panel',
   panelSearch: 'Looking for tablet …',
   panelPairedWith: 'Paired with',
   panelRepair: 'Pair again',

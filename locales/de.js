@@ -166,7 +166,7 @@ export default {
   panel: 'Tablet',
   panelHow: "Am Tablet 'Uhr koppeln' tippen, dann hier koppeln.",
   panelPair: 'Koppeln',
-  panelButton: 'Tablet koppeln',
+  panelButton: 'Panel koppeln',
   panelSearch: 'Suche Tablet …',
   panelPairedWith: 'Gekoppelt mit',
   panelRepair: 'Neu koppeln',
