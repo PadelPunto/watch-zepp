@@ -1,4 +1,4 @@
-// Tablet (Padel Punto Panel): opened from the ball of the start-screen logo. Without a paired
+// Tablet (Padel Punto Panel): opened from the button at the top of the options. Without a paired
 // tablet it explains the pairing and offers "Koppeln"; while searching "Abbrechen"; with a paired
 // tablet it shows the code (as on the tablet) with "Neu koppeln" and "Vergessen". Right after the
 // pair message it shows the check number to compare with the tablet and waits until "Passt" is
@@ -15,7 +15,7 @@ import { toast } from '../utils/toast'
 import { loadPanel, forgetPanel, pair, awaitAnswer, panelName } from '../utils/panel'
 
 function home() {
-  replace({ url: 'page/start' })
+  replace({ url: 'page/options' })
 }
 
 function bigButton(y, x, w, label, primary, onClick, color) {

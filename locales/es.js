@@ -166,6 +166,7 @@ export default {
   panel: 'Tablet',
   panelHow: "Toca 'Vincular reloj' en la tablet y vincula aquí.",
   panelPair: 'Vincular',
+  panelButton: 'Vincular tableta',
   panelSearch: 'Buscando tablet …',
   panelPairedWith: 'Vinculado con',
   panelRepair: 'Vincular de nuevo',

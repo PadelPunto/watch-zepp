@@ -166,6 +166,7 @@ export default {
   panel: 'Tablette',
   panelHow: "Touchez 'Associer la montre' sur la tablette, puis associez ici.",
   panelPair: 'Associer',
+  panelButton: 'Associer la tablette',
   panelSearch: 'Recherche de la tablette …',
   panelPairedWith: 'Associée à',
   panelRepair: 'Associer à nouveau',

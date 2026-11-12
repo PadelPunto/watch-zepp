@@ -5,10 +5,13 @@ import assert from 'node:assert/strict'
 import { T, w, saved, startMatch, points, openTraining } from './helpers.mjs'
 import { SCAN_MS, RETRY_MS, ANSWER_MS, ANSWER_GRACE_MS } from '../../utils/panel.js'
 
-const ball = () => w.visible().find((b) => b.type === 'BUTTON' && /ball_panel/.test(b.props.normal_src || ''))
+// The small board right of the time on the start screen (only with a paired tablet).
+const board = () => w.visible().find((x) => x.type === 'IMG' && x.props.src === 'img/panel_link_off.png')
+// The tablet button at the top of the options: "Tablet koppeln", or "Tablet · 4711" when paired.
 function openPanel() {
-  ball().props.click_func()
-  w.flush()
+  if (w.url !== 'page/options') w.press(T.options)
+  const code = w.files.has('panel.json') ? saved('panel').code : null
+  w.press(code ? T.panel + ' · ' + code : T.panelButton)
   assert.equal(w.url, 'page/panel')
 }
 // Connect, profile and write each answer a moment later; time runs in small steps, so timers set
@@ -28,17 +31,19 @@ function pairWith(name, label = T.panelPair) {
   if (w.has(T.panelCheck)) answer(name.slice(4, 8))
 }
 
-test('panel: the ball shows the board, opens the tablet page with an explanation and "Koppeln"', () => {
+test('panel: "Tablet koppeln" at the top of the options opens the tablet page with an explanation', () => {
   w.launch()
-  assert.equal(ball().props.normal_src, 'img/ball_panel.png')
-  assert.equal(ball().props.press_src, 'img/ball_panel_press.png')
+  assert.equal(board(), undefined, 'no board on the start screen without a tablet')
+  w.press(T.options)
+  const icon = w.visible().find((x) => x.type === 'IMG' && /panel_link/.test(x.props.src || ''))
+  assert.equal(icon.props.src, 'img/panel_link_off.png', 'grey board in the button')
   openPanel()
   assert.ok(w.has(T.panel))
   assert.ok(w.has(T.panelHow))
   assert.ok(w.has(T.panelPair))
   assert.equal(w.zos.ble.scanning, false, 'no scan before "Koppeln"')
   w.press(T.back)
-  assert.equal(w.url, 'page/start')
+  assert.equal(w.url, 'page/options', 'back to the options')
 })
 
 test('panel: pairs with the tablet in its pairing window, sends the pair message, shows the code', () => {
@@ -83,8 +88,11 @@ test('panel: pairs with the tablet in its pairing window, sends the pair message
   assert.ok(w.has(T.panelRepair))
   assert.ok(w.has(T.panelForget))
   w.press(T.back)
-  assert.equal(ball().props.normal_src, 'img/ball_panel_on.png')
-  assert.ok(w.has('4711'), 'code below the ball')
+  assert.equal(w.url, 'page/options')
+  assert.ok(w.has(T.panel + ' · 4711'), 'the button names the paired tablet')
+  assert.ok(w.visible().some((x) => x.type === 'IMG' && x.props.src === 'img/panel_link_on.png'), 'lime board')
+  w.press(T.done)
+  assert.ok(board(), 'small board right of the time')
 })
 
 test('panel: "Nein" at the check number forgets the tablet again and keeps the watch key', () => {
@@ -102,7 +110,7 @@ test('panel: "Nein" at the check number forgets the tablet again and keeps the w
   assert.equal(w.has(T.panelCheck), false)
   assert.ok(w.has(T.panelPair), 'ready to pair again')
   w.press(T.back)
-  assert.equal(ball().props.normal_src, 'img/ball_panel.png', 'not paired')
+  assert.ok(w.has(T.panelButton), 'not paired')
 })
 
 test('panel: "Nein" on the tablet or no answer: not paired, an earlier tablet stays', () => {
@@ -141,7 +149,7 @@ test('panel: "Nein" on the tablet or no answer: not paired, an earlier tablet st
   w.zos.ble.advertise('PPP-2093+')
   settle()
   w.swipe('right')
-  assert.equal(w.url, 'page/start')
+  assert.equal(w.url, 'page/options')
   assert.equal(w.zos.ble.scanning, false)
   assert.deepEqual(saved('panel'), { code: '4711', key })
 })
@@ -180,12 +188,12 @@ test('panel: "Abbrechen", swipe and back key stop the search', () => {
 
   w.press(T.panelPair)
   w.swipe('right')
-  assert.equal(w.url, 'page/start')
+  assert.equal(w.url, 'page/options')
   assert.equal(w.zos.ble.scanning, false)
   openPanel()
   w.press(T.panelPair)
   w.key('back')
-  assert.equal(w.url, 'page/start')
+  assert.equal(w.url, 'page/options')
   assert.equal(w.zos.ble.scanning, false)
 })
 
@@ -206,7 +214,7 @@ test('panel: forget keeps the watch key, pairing again sends the same key', () =
   assert.deepEqual(saved('panel'), { code: '5555', key })
 })
 
-test('panel: with an open match the small logo gets the small ball; a damaged file means not paired', () => {
+test('panel: the board next to the time also with an open match; a damaged file means not paired', () => {
   w.launch()
   startMatch()
   points(0, 1)
@@ -215,12 +223,14 @@ test('panel: with an open match the small logo gets the small ball; a damaged fi
   w.launch()
   if (w.url === 'page/match') w.press(T.end).press(T.leave)
   assert.ok(w.has(T.resume), 'open match')
-  assert.equal(ball().props.normal_src, 'img/ball_panel_s.png')
+  assert.equal(board(), undefined)
   w.closeApp()
   w.files.set('panel.json', JSON.stringify({ code: '4711', key: 'abcd1234' }))
   w.launch()
   if (w.url === 'page/match') w.press(T.end).press(T.leave)
-  assert.equal(ball().props.normal_src, 'img/ball_panel_on_s.png')
+  const b = board()
+  assert.ok(b)
+  assert.ok(b.props.x > 195 && b.props.x < 290, 'right of the centered time')
 })
 
 // ---- during a match ----
