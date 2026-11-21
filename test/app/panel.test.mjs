@@ -402,6 +402,53 @@ test('match: a lost connection is searched again, then synced; counting goes on 
   assert.deepEqual(m.p, ['0', '30'], 'the score from meanwhile')
 })
 
+test('match: a message the tablet did not take: connect anew and send the whole score', () => {
+  pairedMatch()
+  connect()
+  w.zos.ble.fail = 'write'
+  points(0, 1)
+  settle(100)
+  assert.equal(link().props.src, 'img/panel_link_off.png', 'gray after the failed write')
+  settle(RETRY_MS[0] + 100)
+  assert.ok(w.zos.ble.scanning, 'searching again')
+  w.zos.ble.fail = null
+  points(0, 1)
+  connect()
+  assert.equal(link().props.src, 'img/panel_link_on.png')
+  const m = sent()
+  assert.equal(m.e, 'sync')
+  assert.deepEqual(m.p, ['30', '0'], 'nothing is missing on the tablet')
+})
+
+test('match: writes that keep failing wait longer and longer before the next try', () => {
+  pairedMatch()
+  connect()
+  w.zos.ble.fail = 'write'
+  points(0, 1)
+  settle(RETRY_MS[0] + 200)
+  assert.ok(w.zos.ble.scanning, 'first pause over')
+  connect() // connects, and the sync fails too
+  assert.equal(w.zos.ble.scanning, false)
+  settle(RETRY_MS[0] + 200)
+  assert.equal(w.zos.ble.scanning, false, 'the second pause is longer')
+  settle(RETRY_MS[1] - RETRY_MS[0])
+  assert.ok(w.zos.ble.scanning, 'second pause over')
+  w.zos.ble.fail = null
+})
+
+test('match: a failed last message does not hold up ending the match', () => {
+  pairedMatch()
+  connect()
+  points(0, 1)
+  w.zos.ble.fail = 'write'
+  w.press(T.end).press(T.endConfirm)
+  settle(100)
+  assert.equal(w.url, 'page/start')
+  assert.equal(w.zos.ble.connections, 0, 'link closed')
+  assert.equal(w.zos.ble.scanning, false, 'no new search')
+  w.zos.ble.fail = null
+})
+
 test('match: tablet not found keeps searching with pauses; leaving the match stops it', () => {
   pairedMatch()
   w.tick(SCAN_MS)

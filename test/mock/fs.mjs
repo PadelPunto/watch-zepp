@@ -17,6 +17,16 @@ export function writeFileSync({ path, data }) {
   }
 }
 
+// globalThis.zosRename: undefined = works, 'noReplace' = fails onto an existing file, 'off' = always fails.
+export function renameSync({ oldPath, newPath }) {
+  const files = globalThis.zosFiles
+  const mode = globalThis.zosRename
+  if (!files.has(oldPath) || mode === 'off' || (mode === 'noReplace' && files.has(newPath))) return -1
+  files.set(newPath, files.get(oldPath))
+  files.delete(oldPath)
+  return 0
+}
+
 export function rmSync({ path }) {
   globalThis.zosFiles.delete(path)
 }

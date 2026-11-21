@@ -384,15 +384,16 @@ function linkProfile(me, gen) {
       clearTimeout(me.timer)
       me.profile = r.profile
       me.ready = true
-      me.tries = 0
       linkState(me, 'on')
       me.latest = null
       linkWrite(me, me.sync())
     }),
   )
   ble.mstOnCharaWriteComplete(
-    safe('linkWrite', () => {
+    safe('linkWrite', (r) => {
       if (link !== me || gen !== me.gen) return
+      if (r && r.status !== 0) return linkWriteFailed(me)
+      me.tries = 0 // only a confirmed write ends the longer pauses between searches
       linkWritten(me)
     }),
   )
@@ -447,6 +448,13 @@ function linkWritten(me) {
   me.writing = false
   if (me.ready && me.latest !== null) linkWrite(me, null)
   else if (me.ended) me.ended()
+}
+
+// The tablet did not take a message: connect anew, which sends the whole score again (sync). When
+// the match is being ended there is no time for that.
+function linkWriteFailed(me) {
+  if (me.ended) return me.ended()
+  linkRetry(me)
 }
 
 function linkEnd(me, text, done) {
