@@ -3,7 +3,7 @@
 // Run with: npm test
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { T, w, pointText, saved, points, startMatch, openCourt, at, courtTime } from './helpers.mjs'
+import { T, w, pointText, saved, points, startMatch, openCourt, at, courtTime, clockOn } from './helpers.mjs'
 
 // ---- court time ----
 
@@ -33,7 +33,8 @@ test('court time: clock button, suggestion, - / +, reminder choice, two alarms, 
       ['page/courtAlert', at(18, 35), true],
     ],
   )
-  assert.ok(w.has('18:35'), 'end time below the clock button')
+  assert.ok(clockOn(), 'the clock button is lime')
+  assert.equal(w.has('18:35'), false, 'no end time on the start screen')
   assert.deepEqual(saved('court').warn, 10)
 })
 
@@ -62,7 +63,7 @@ test('court time: reminder and end open the alert page, also from a closed app; 
   w.press(T.ok)
   assert.equal(w.url, 'page/match', 'open match: back into it')
   w.press(T.end).press(T.leave)
-  assert.equal(w.has('19:30'), false, 'no end time after it is over')
+  assert.equal(clockOn(), false, 'grey again after it is over')
 })
 
 test('court time: "Löschen" removes the alarms; swipe right leaves without saving', () => {
@@ -74,12 +75,12 @@ test('court time: "Löschen" removes the alarms; swipe right leaves without savi
   w.press('+', 0)
   w.swipe('right')
   assert.equal(w.url, 'page/start')
-  assert.ok(w.has('19:30'), 'not changed')
+  assert.ok(clockOn(), 'not changed')
   openCourt()
   w.press(T.courtClear)
   assert.deepEqual(w.zos.alarms, [])
   assert.ok(w.zos.toasts.includes(T.courtCleared))
-  assert.equal(w.has('19:30'), false)
+  assert.equal(clockOn(), false)
   assert.equal(saved('court').end, null)
 })
 

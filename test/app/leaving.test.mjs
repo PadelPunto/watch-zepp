@@ -3,7 +3,7 @@
 // Run with: npm test
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { T, w, pointText, gamesText, log, tapTeam, points, games, startMatch } from './helpers.mjs'
+import { ROUND, T, w, pointText, gamesText, log, tapTeam, points, games, startMatch } from './helpers.mjs'
 
 // ---- leaving and coming back ----
 
@@ -26,7 +26,7 @@ test('"Ende" twice files an unfinished match as abandoned', () => {
   assert.equal(w.url, 'page/start')
   assert.equal(log()[0].abandoned, true)
   assert.equal(w.files.has('match.json'), false)
-  w.press(T.history)
+  w.tapAt(...ROUND.history)
   assert.ok(w.has(T.abandoned))
   assert.ok(w.has('2:0'))
 })

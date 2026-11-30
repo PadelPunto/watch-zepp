@@ -10,6 +10,9 @@ import { Watch } from './mock/watch.mjs'
 import { replay } from '../utils/score.js'
 import { STRINGS } from '../locales/index.js'
 
+// The round buttons on the start screen (test/app/helpers.mjs).
+const ROUND = { history: [236, 372], options: [318, 372] }
+
 const T = STRINGS.de
 const CARD_Y = [238, 54]
 let w
@@ -69,9 +72,9 @@ test('idle match: one wake-up and at most 2 redraws a minute (clock and match ti
 test('idle start, options and history: at most 2 wake-ups a minute', () => {
   for (const open of [
     () => {},
-    () => w.press(T.options),
-    () => w.press(T.history),
-    () => w.press(T.options).press(T.version.replace('{v}', w.zos.packageVersion.name)),
+    () => w.tapAt(...ROUND.options),
+    () => w.tapAt(...ROUND.history),
+    () => w.tapAt(...ROUND.options).press(T.version.replace('{v}', w.zos.packageVersion.name)),
   ]) {
     w.done()
     w = new Watch()
@@ -109,7 +112,7 @@ test('a point costs one file write and few redraws', () => {
 
 test('options: quick taps through a card make one file write and measure each value only once', () => {
   w.launch()
-  w.press(T.options)
+  w.tapAt(...ROUND.options)
   resetCost()
   for (let i = 0; i < 3; i++) w.press(T.optMode) // Golden Point, Star Point, Vorteil (a tap takes 330 ms)
   assert.equal(cost().writes, 0, 'nothing written while tapping')
@@ -136,7 +139,10 @@ test('vibration: 20 ms per point, a side change two ticks, sets and the match lo
         sum + (Array.isArray(v) ? v.filter((x) => x.type !== 'pause').reduce((a, x) => a + x.duration, 0) : 20),
       0,
     )
-  w.press(T.options).press(T.done).press(T.history).press(T.back)
+  w.tapAt(...ROUND.options)
+    .press(T.done)
+    .tapAt(...ROUND.history)
+    .press(T.back)
   assert.equal(w.zos.vibes.length, 0, 'menus never vibrate')
   startMatch()
   normalMatch()
@@ -184,7 +190,7 @@ test('widgets per page stay within budget', () => {
   const budget = { 'page/start': 10, 'page/info': 10, 'page/serve': 10, 'page/options': 125, 'page/match': 50 }
   const count = () => w.page.widgets.length
   assert.ok(count() <= budget['page/start'])
-  w.press(T.options).press(T.version.replace('{v}', w.zos.packageVersion.name))
+  w.tapAt(...ROUND.options).press(T.version.replace('{v}', w.zos.packageVersion.name))
   assert.ok(count() <= budget['page/info'])
   w.key('back')
   assert.ok(count() <= budget['page/options'], `options: ${count()}`)
@@ -192,7 +198,7 @@ test('widgets per page stay within budget', () => {
   assert.ok(count() <= budget['page/serve'])
   w.tapAt(195, 300)
   assert.ok(count() <= budget['page/match'], `match: ${count()}`)
-  w.press(T.end).press(T.history)
+  w.press(T.end).tapAt(...ROUND.history)
   assert.ok(count() <= 50, `history, first 10: ${count()}`)
   w.press('Ältere anzeigen (20)')
   assert.ok(count() <= 130, `history, all 30: ${count()}`)
@@ -202,9 +208,12 @@ test('no leaks: 100 rounds through every page leave no timers, listeners or page
   w.launch()
   const timers = cost().pending.size
   for (let i = 0; i < 100; i++) {
-    w.press(T.options).press(T.done)
-    w.press(T.options).press(T.version.replace('{v}', w.zos.packageVersion.name)).key('back').press(T.done)
-    w.press(T.history).press(T.back)
+    w.tapAt(...ROUND.options).press(T.done)
+    w.tapAt(...ROUND.options)
+      .press(T.version.replace('{v}', w.zos.packageVersion.name))
+      .key('back')
+      .press(T.done)
+    w.tapAt(...ROUND.history).press(T.back)
     startMatch()
     tapTeam(0)
     w.heartRate(100 + i)

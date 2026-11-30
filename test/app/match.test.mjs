@@ -5,6 +5,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { getTextLayout, px } from '../mock/zos.mjs'
 import {
+  ROUND,
   T,
   CARD_Y,
   GREEN_CARD,
@@ -113,7 +114,7 @@ test('team cards are tinted in the team colors, also on "Wer schlägt auf?"', ()
   assert.equal(cardAt(CARD_Y[0]), GREEN_CARD)
   assert.equal(cardAt(CARD_Y[1]), BLUE_CARD)
   w.press(T.end)
-  w.press(T.options)
+  w.tapAt(...ROUND.options)
   option(T.optColor1) // blue → orange
   option(T.optColor0) // green → blue (free now)
   w.press(T.done).press(T.newGame).tapAt(195, 300)

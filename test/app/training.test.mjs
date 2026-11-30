@@ -5,6 +5,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { px } from '../mock/zos.mjs'
 import {
+  ROUND,
   T,
   w,
   inst,
@@ -72,7 +73,7 @@ test('training: cone → "Bis Ziel" 21 → serve → points only; NOCH tile, bal
   const [entry] = log()
   assert.equal(entry.target, 21)
   assert.equal(entry.winner, 0)
-  w.press(T.history)
+  w.tapAt(...ROUND.history)
   assert.ok(w.has('21:15'))
   assert.ok(w.has(T.winner.replace('{name}', 'Grün')))
   assert.ok(w.texts().some((t) => t.includes(T.trainTo.replace('{n}', '21'))))
@@ -147,7 +148,7 @@ test("Americano: the server's serves left and the other team's next turn; it can
   assert.equal(entry.total, 16)
   assert.equal(entry.winner, -1)
   assert.equal(entry.abandoned, false)
-  w.press(T.history)
+  w.tapAt(...ROUND.history)
   assert.ok(w.has(T.draw))
   assert.ok(w.texts().some((t) => t.includes(T.americanoN.replace('{n}', '16'))))
   assert.ok(w.has('8:8'))
@@ -221,7 +222,7 @@ test('a training survives closing the app: "Weiter" brings it back, "Ende" files
   const [entry] = log()
   assert.equal(entry.target, 21)
   assert.equal(entry.abandoned, true)
-  w.press(T.history)
+  w.tapAt(...ROUND.history)
   assert.ok(w.has('5:3'))
   assert.ok(w.has(T.abandoned))
 })

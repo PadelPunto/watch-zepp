@@ -5,6 +5,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { STRINGS } from '../../locales/index.js'
 import {
+  ROUND,
   T,
   w,
   inst,
@@ -56,7 +57,7 @@ test('team colors reach the match and the history', () => {
   startMatch()
   assert.equal(team(0).name.w.props.color, 0xffa24c)
   games(0, 12)
-  w.press(T.end).press(T.history)
+  w.press(T.end).tapAt(...ROUND.history)
   assert.equal(w.find('Sieg Wir').props.color, 0xffa24c)
 })
 
@@ -148,7 +149,7 @@ test('short sets: option "Spiele pro Satz" 4, tiebreak at 4:4, the match is won 
   points(0, 7)
   assert.ok(won(0))
   assert.equal(saved('match').state.cfg.games, 4, 'the match keeps its set length')
-  w.press(T.end).press(T.history)
+  w.press(T.end).tapAt(...ROUND.history)
   assert.ok(w.has('4:0  5:4'))
 })
 
@@ -276,7 +277,7 @@ test('renaming a team later does not change matches in the history', () => {
   playWonMatch(0)
   openOptions()
   w.press(T.optName0).type('BEA')
-  w.press(T.done).press(T.history)
+  w.press(T.done).tapAt(...ROUND.history)
   assert.ok(w.has('Sieg ANNA'))
 })
 

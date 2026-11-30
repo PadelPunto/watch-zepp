@@ -4,15 +4,67 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { px } from '../mock/zos.mjs'
-import { T, w, versionLabel, openOptions } from './helpers.mjs'
+import { T, w, versionLabel, openOptions, openHistory, startMatch, points, ROUND } from './helpers.mjs'
 
 // ---- start screen, info, navigation ----
 
 test('first start: start screen without "Weiter", own clock, no system bar', () => {
   w.launch()
   assert.equal(w.url, 'page/start')
-  assert.deepEqual(w.texts(), ['18:00', 'Padel Punto', T.newGame, T.options, T.history])
+  assert.deepEqual(w.texts(), ['18:00', 'Padel Punto', T.newGame])
   assert.equal(w.zos.statusBar, false)
+})
+
+// Under "Neues Spiel" a row of four round buttons, the same with and without "Weiter".
+const roundRow = () =>
+  w
+    .visible()
+    .filter((x) => x.type === 'BUTTON' && x.props.normal_src)
+    .sort((a, b) => a.props.x - b.props.x)
+const ICONS = ['img/cone.png', 'img/clock.png', 'img/history.png', 'img/gear.png']
+const checkRow = () => {
+  const row = roundRow()
+  assert.deepEqual(
+    row.map((b) => b.props.normal_src.replace('clock_on', 'clock')),
+    ICONS,
+  )
+  const big = w.button(T.newGame).props
+  for (const b of row) {
+    assert.equal(b.props.y, row[0].props.y, 'one row')
+    assert.ok(b.props.y >= big.y + big.h + px(10), 'under "Neues Spiel"')
+    assert.ok(b.props.y + b.props.h <= px(410), 'clear of the rounded bottom')
+  }
+  const mid = (row[0].props.x + row[3].props.x + row[3].props.w) / 2
+  assert.ok(Math.abs(mid - px(195)) <= 1, 'centered')
+}
+
+test('round buttons under "Neues Spiel": training, court time, history, options', () => {
+  w.launch()
+  checkRow()
+  for (const [btn, url] of [
+    [ROUND.training, 'page/training'],
+    [ROUND.court, 'page/court'],
+    [ROUND.history, 'page/history'],
+    [ROUND.options, 'page/options'],
+  ]) {
+    w.closeApp()
+    w.launch().tapAt(...btn)
+    assert.equal(w.url, url)
+  }
+})
+
+test('with an open match: "Weiter", "Neues Spiel" and the same row below', () => {
+  w.launch()
+  startMatch()
+  points(0, 1)
+  w.closeApp()
+  w.launch()
+  assert.equal(w.url, 'page/start')
+  assert.deepEqual(w.texts(), ['18:00', 'Padel Punto', T.resume, T.newGame])
+  const resume = w.button(T.resume).props
+  assert.ok(resume.y + resume.h < w.button(T.newGame).props.y, '"Weiter" above')
+  checkRow()
+  openHistory()
 })
 
 test('the clock follows the minute and the 12-hour setting', () => {

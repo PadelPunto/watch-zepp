@@ -1,5 +1,5 @@
-// Start screen: time, logo between the court clock and the training cone, then "Weiter" for an
-// open match, "Neues Spiel", "Optionen" and "Verlauf". Info is reached from the options.
+// Start screen: time, logo and name, then "Weiter" for an open match, "Neues Spiel" and a row of
+// round buttons: training, court time, history and options. Info is reached from the options.
 import * as hmUI from '@zos/ui'
 import { replace, push } from '@zos/router'
 import { px } from '@zos/utils'
@@ -13,13 +13,16 @@ import { loadCourt } from '../utils/court'
 import { time, hourText } from '../utils/time'
 import { loadPanel } from '../utils/panel'
 
-function bigProps(y, w, x, label, primary, onClick) {
+// Left edges of the four round buttons, 22 apart and centered.
+const ROUND_X = [42, 124, 206, 288]
+
+function bigProps(y, h, label, primary, onClick) {
   return {
-    x: px(x),
+    x: px(30),
     y: px(y),
-    w: px(w),
-    h: px(60),
-    radius: px(30),
+    w: px(330),
+    h: px(h),
+    radius: px(h / 2),
     text: label,
     text_size: px(28),
     color: primary ? 0x000000 : 0xffffff,
@@ -81,11 +84,12 @@ Page(
       )
       placeBoard()
 
-      // Logo, name and buttons spread over the screen. With an open match a smaller logo
-      // (tools/logo.py) makes room for "Weiter" and the buttons move a little closer.
+      // Logo and name, then "Weiter" for an open match, the big "Neues Spiel" and a row of four
+      // round buttons: training, court time, history, options. With an open match a smaller logo
+      // (tools/logo.py) makes room for "Weiter".
       const L = this.open
-        ? { top: 42, size: 110, src: 'img/logo_small.png', gap: 12, step: 70 }
-        : { top: 48, size: 150, src: 'img/logo.png', gap: 20, step: 72 }
+        ? { top: 40, size: 108, src: 'img/logo_small.png', name: 36, h: 58, gap: 10 }
+        : { top: 44, size: 150, src: 'img/logo.png', name: 40, h: 64, gap: 14 }
       hmUI.createWidget(hmUI.widget.IMG, {
         x: px((390 - L.size) / 2),
         y: px(L.top),
@@ -93,63 +97,46 @@ Page(
         h: px(L.size),
         src: L.src,
       })
-      // Court time on the left of the logo (mirroring the cone); a set end time shows below it.
-      const btnY = L.top + (L.size - 56) / 2
-      button({
-        x: px(34),
-        y: px(btnY),
-        w: px(56),
-        h: px(56),
-        normal_src: 'img/clock.png',
-        press_src: 'img/clock_press.png',
-        click_func: () => replace({ url: 'page/court' }),
-      })
-      const court = loadCourt()
-      if (court.end !== null) {
-        const d = new Date(court.end)
-        text({
-          x: px(14),
-          y: px(btnY + 58),
-          w: px(96),
-          h: px(26),
-          text: hourText(d.getHours(), d.getMinutes()),
-          text_size: px(20),
-          color: C.ball,
-          align_h: hmUI.align.CENTER_H,
-        })
-      }
-      // Training sits right of the logo, clear of the rounded screen corners.
-      button({
-        x: px(300),
-        y: px(btnY),
-        w: px(56),
-        h: px(56),
-        normal_src: 'img/cone.png',
-        press_src: 'img/cone_press.png',
-        click_func: () => replace({ url: 'page/training' }),
-      })
-      const nameY = L.top + L.size + 8
+      const nameY = L.top + L.size + 4
       text({
         x: px(12),
         y: px(nameY),
         w: px(366),
-        h: px(44),
+        h: px(L.name + 4),
         text: APP_NAME,
-        text_size: px(40),
+        text_size: px(L.name),
         color: C.ball,
         align_h: hmUI.align.CENTER_H,
       })
 
-      let y = nameY + 44 + L.gap
+      let y = nameY + L.name + 4 + L.gap
       if (this.open) {
-        button(bigProps(y, 366, 12, tr('resume'), true, () => replace({ url: 'page/match' })))
-        y += L.step
+        button(bigProps(y, L.h, tr('resume'), true, () => replace({ url: 'page/match' })))
+        y += L.h + L.gap
       }
       this.newY = y
-      this.newBtn = button(bigProps(y, 366, 12, tr('newGame'), !this.open, () => this.newConfirm.tap()))
-      y += L.step
-      button(bigProps(y, 179, 12, tr('options'), false, () => replace({ url: 'page/options' })))
-      button(bigProps(y, 179, 199, tr('history'), false, () => push({ url: 'page/history' })))
+      this.newBtn = button(bigProps(y, L.h, tr('newGame'), !this.open, () => this.newConfirm.tap()))
+      y += L.h + (this.open ? 14 : 22)
+
+      // The clock turns lime while a court time is set.
+      const courtSet = loadCourt().end !== null
+      const ROUND = [
+        ['cone', () => replace({ url: 'page/training' })],
+        [courtSet ? 'clock_on' : 'clock', () => replace({ url: 'page/court' })],
+        ['history', () => push({ url: 'page/history' })],
+        ['gear', () => replace({ url: 'page/options' })],
+      ]
+      ROUND.forEach(([img, go], i) => {
+        button({
+          x: px(ROUND_X[i]),
+          y: px(y),
+          w: px(60),
+          h: px(60),
+          normal_src: `img/${img}.png`,
+          press_src: `img/${img}_press.png`,
+          click_func: go,
+        })
+      })
     },
 
     // The new match is created on the serve page once the first server is chosen. An old match
@@ -167,7 +154,7 @@ Page(
     paintNew(label) {
       restyle(
         this.newBtn,
-        bigProps(this.newY, 366, 12, label, false, () => this.newConfirm.tap()),
+        bigProps(this.newY, this.open ? 58 : 64, label, false, () => this.newConfirm.tap()),
       )
     },
 

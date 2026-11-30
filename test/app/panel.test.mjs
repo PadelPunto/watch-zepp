@@ -2,7 +2,7 @@
 // forgetting it. Bluetooth is the master mock in test/mock/zos.mjs.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { T, w, saved, startMatch, points, openTraining } from './helpers.mjs'
+import { ROUND, T, w, saved, startMatch, points, openTraining } from './helpers.mjs'
 import {
   SCAN_MS,
   RETRY_MS,
@@ -17,7 +17,7 @@ import {
 const board = () => w.visible().find((x) => x.type === 'IMG' && x.props.src === 'img/panel_link_off.png')
 // The tablet button at the top of the options: "Panel koppeln", or "Panel · 4711" when paired.
 function openPanel() {
-  if (w.url !== 'page/options') w.press(T.options)
+  if (w.url !== 'page/options') w.tapAt(...ROUND.options)
   const code = w.files.has('panel.json') ? saved('panel').code : null
   w.press(code ? 'Panel · ' + code : T.panelButton)
   assert.equal(w.url, 'page/panel')
@@ -42,7 +42,7 @@ function pairWith(name, label = T.panelPair) {
 test('panel: "Panel koppeln" at the top of the options opens the tablet page with an explanation', () => {
   w.launch()
   assert.equal(board(), undefined, 'no board on the start screen without a tablet')
-  w.press(T.options)
+  w.tapAt(...ROUND.options)
   const icon = w.visible().find((x) => x.type === 'IMG' && /panel_link/.test(x.props.src || ''))
   assert.equal(icon.props.src, 'img/panel_link_off.png', 'grey board in the button')
   openPanel()

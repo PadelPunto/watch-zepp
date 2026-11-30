@@ -25,6 +25,10 @@ All changes to Padel Punto, newest version first.
 
 ### 🔧 Changed
 
+- **New start screen:** Under the big “New match” there is now a row of four round buttons:
+  training, court time, history and options. Cone and clock no longer sit beside the logo; while a
+  court time is set, the clock lights up in lime. With an open match “Continue” comes above, the row stays in
+  the same place.
 - **Info:** at the end of the options under “About Padel Punto”, a card with the version opens it
   (the round “i” next to “Done” is gone). It shows the contact address padelpunto@mailbox.org and
   “Open source · free” instead of the developer line.

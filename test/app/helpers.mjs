@@ -62,7 +62,8 @@ export function startMatch(t = 0) {
 // Info: the card with the version under "Über Padel Punto" at the end of the options.
 export const versionLabel = (L = T) => L.version.replace('{v}', w.zos.packageVersion.name)
 export function openInfo(L = T) {
-  w.press(L.options).press(versionLabel(L))
+  openOptions()
+  w.press(versionLabel(L))
   assert.equal(w.url, 'page/info')
 }
 
@@ -83,9 +84,16 @@ export function option(title, n = 1) {
   }
 }
 
-// Court time: the clock button left of the logo (y depends on "Weiter" being there).
+// The row of round buttons under "Neues Spiel" on the start screen (page/start.js), the same
+// height with and without "Weiter": training, court time, history, options.
+export const ROUND = { training: [72, 372], court: [154, 372], history: [236, 372], options: [318, 372] }
+
+// A set court time: the clock in the row is lime.
+export const clockOn = () => w.visible().some((x) => x.type === 'BUTTON' && x.props.normal_src === 'img/clock_on.png')
+
+// Court time: the clock, second in the row.
 export function openCourt() {
-  w.tapAt(62, w.has(T.resume) ? 97 : 123)
+  w.tapAt(...ROUND.court)
   assert.equal(w.url, 'page/court')
 }
 // Alarm time (seconds) for h:m today (or days later) on the simulated watch.
@@ -101,16 +109,23 @@ export const courtTime = () =>
     .slice(w.texts().indexOf(T.courtUntilLabel) + 1, w.texts().indexOf(T.courtUntilLabel) + 4)
     .join('')
 
-// Training: the cone button right of the logo.
+// Training: the cone, first in the row.
 export function openTraining() {
-  w.tapAt(328, w.has(T.resume) ? 97 : 123)
+  w.tapAt(...ROUND.training)
   assert.equal(w.url, 'page/training')
   return w
 }
 
 export function openOptions() {
-  w.press(T.options)
+  w.tapAt(...ROUND.options)
   assert.equal(w.url, 'page/options')
+  return w
+}
+
+export function openHistory() {
+  w.tapAt(...ROUND.history)
+  assert.equal(w.url, 'page/history')
+  return w
 }
 
 // A finished 6:0 6:0 match for team t, ended with "Ende" (one tap once someone has won).

@@ -7,6 +7,7 @@ import { SCREEN } from '../mock/watch.mjs'
 import { STRINGS } from '../../locales/index.js'
 import { getTextLayout } from '../mock/zos.mjs'
 import {
+  ROUND,
   T,
   w,
   pointText,
@@ -63,7 +64,7 @@ function tour(L) {
   w.tick(6000)
   look()
   w.press(L.end)
-  w.press(L.history)
+  w.tapAt(...ROUND.history)
   look()
   w.hold(w.texts().find((t) => t.includes('6:0')))
   look()
@@ -136,7 +137,7 @@ test('layout: every widget on every page stays on the screen', () => {
   check()
   games(0, 12)
   check()
-  w.press(T.end).press(T.history)
+  w.press(T.end).tapAt(...ROUND.history)
   check()
 })
 
@@ -173,7 +174,7 @@ test('third set without tiebreak: two-digit games (12:10) fit on the card, the b
   assert.ok(w.has('12:10'), 'banner score')
   check()
   w.tick(4000)
-  w.press(T.end).press(T.history)
+  w.press(T.end).tapAt(...ROUND.history)
   assert.ok(w.has('6:0  0:6  12:10'))
   check()
   assert.deepEqual(tooWide, [])
@@ -221,7 +222,7 @@ for (const lang of ['de', 'en', 'es', 'it', 'fr']) {
     points(0, 20) // match point
     check()
     w.press(L.end).press(L.endConfirm)
-    w.press(L.options)
+    w.tapAt(...ROUND.options)
     for (let i = 0; i < 7; i++) {
       w.press(L.optColor0)
       check()
@@ -245,7 +246,7 @@ for (const lang of ['de', 'en', 'es', 'it', 'fr']) {
     check()
     w.press(L.newGame)
     check()
-    w.tick(3100).press(L.history)
+    w.tick(3100).tapAt(...ROUND.history)
     check()
     w.hold(L.winner.replace('{name}', 'WWWWWWWW'))
     check()

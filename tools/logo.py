@@ -1,6 +1,6 @@
 # Draws the Padel Punto logo (racket + ball) at 4x and downsamples for smooth edges.
 # Usage: python3 tools/logo.py assets/default.s [preview.png]  (writes icon.png and img/: logo, logo_small,
-# racket, clock, clock_press, cone, cone_press and ball)
+# racket, clock, clock_on, cone, history and gear with their _press images, and ball)
 import math
 import os
 import sys
@@ -94,14 +94,14 @@ def racket(height):
     return img.resize((round(img.width * height / img.height), height), Image.LANCZOS)
 
 # The round clock button on the start screen (court time), in the colors of the "i" button
-# (theme.js C.pill / C.tile, clock in C.muted), normal and pressed.
-def clock_button(size, bg):
+# (theme.js C.pill / C.tile, clock in C.muted), normal and pressed; in lime (C.ball) while a court
+# time is set.
+def clock_button(size, bg, fg=(139, 147, 155, 255)):
     S = size * 4
     img = Image.new('RGBA', (S, S), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     d.ellipse([0, 0, S - 1, S - 1], fill=bg)
     c, r, w = S / 2, S * 0.27, max(2, round(S * 0.055))
-    fg = (139, 147, 155, 255)
     d.ellipse([c - r, c - r, c + r, c + r], outline=fg, width=w)
     d.line([(c, c), (c, c - r * 0.62)], fill=fg, width=w)
     d.line([(c, c), (c + r * 0.48, c)], fill=fg, width=w)
@@ -124,6 +124,38 @@ def cone_button(size, bg):
     d.rounded_rectangle([c - S * 0.29, base, c + S * 0.29, base + S * 0.07], radius=S * 0.02, fill=fg)
     return img.resize((size, size), Image.LANCZOS)
 
+# The round history button on the start screen: three lines with a dot in front, like a list.
+def history_button(size, bg):
+    S = size * 4
+    img = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse([0, 0, S - 1, S - 1], fill=bg)
+    fg = (139, 147, 155, 255)
+    w, r = max(2, round(S * 0.055)), S * 0.04
+    for k in (-1, 0, 1):
+        y = S / 2 + k * S * 0.15
+        d.ellipse([S * 0.30 - r, y - r, S * 0.30 + r, y + r], fill=fg)
+        d.rounded_rectangle([S * 0.40, y - w / 2, S * 0.71, y + w / 2], radius=w / 2, fill=fg)
+    return img.resize((size, size), Image.LANCZOS)
+
+# The round options button on the start screen: a gear with eight teeth.
+def gear_button(size, bg):
+    S = size * 4
+    img = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse([0, 0, S - 1, S - 1], fill=bg)
+    fg = (139, 147, 155, 255)
+    c, ro, ri, hole = S / 2, S * 0.25, S * 0.19, S * 0.085
+    pts = []
+    for i in range(8):
+        a = i * math.pi / 4
+        for da, r in ((-0.30, ri), (-0.17, ro), (0.17, ro), (0.30, ri)):
+            pts.append((c + r * math.cos(a + da), c + r * math.sin(a + da)))
+    d.polygon(pts, fill=fg)
+    d.ellipse([c - ri, c - ri, c + ri, c + ri], fill=fg)
+    d.ellipse([c - hole, c - hole, c + hole, c + hole], fill=bg)
+    return img.resize((size, size), Image.LANCZOS)
+
 # The ball alone, on the serving team's card in a training (page/match).
 def ball(size):
     S = size * 4
@@ -136,10 +168,13 @@ if __name__ == '__main__':
     logo(110).save(f'{out}/img/logo_small.png')  # start screen with "Weiter"
     logo(248, bg=(21, 24, 27, 255)).save(f'{out}/icon.png')
     racket(200).save(f'{out}/img/racket.png')
-    clock_button(56, (28, 31, 34, 255)).save(f'{out}/img/clock.png')
-    clock_button(56, (35, 39, 44, 255)).save(f'{out}/img/clock_press.png')
-    cone_button(56, (28, 31, 34, 255)).save(f'{out}/img/cone.png')
-    cone_button(56, (35, 39, 44, 255)).save(f'{out}/img/cone_press.png')
+    # the four round buttons under "Neues Spiel" (theme.js C.pill, pressed C.tile)
+    for name, draw in (('cone', cone_button), ('clock', clock_button), ('history', history_button), ('gear', gear_button)):
+        draw(60, (28, 31, 34, 255)).save(f'{out}/img/{name}.png')
+        draw(60, (35, 39, 44, 255)).save(f'{out}/img/{name}_press.png')
+    lime = (212, 245, 60, 255)
+    clock_button(60, (28, 31, 34, 255), lime).save(f'{out}/img/clock_on.png')
+    clock_button(60, (35, 39, 44, 255), lime).save(f'{out}/img/clock_on_press.png')
     ball(48).save(f'{out}/img/ball.png')
     if len(sys.argv) >= 3:
         # preview of both on black

@@ -4,6 +4,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  ROUND,
   T,
   w,
   pointText,
@@ -83,7 +84,7 @@ test('damaged files never crash the app', () => {
     w.files.set(`${key}.json`, value)
     w.launch()
     assert.equal(w.url, 'page/start', `${key}: ${value}`)
-    w.press(T.history)
+    w.tapAt(...ROUND.history)
     w.press(T.back)
     openOptions()
     w.press(T.done)

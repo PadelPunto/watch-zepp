@@ -105,6 +105,6 @@ the screen, the saved files and the error log, which helps with bug reports.
 Not in the options, because you choose it for each match:
 
 - **Who serves first:** asked at every new match: pick a team or let the racket spin.
-- **Court time:** the clock button on the start screen: a firm buzz before your booking ends.
-- **Training:** the cone on the start screen: points only, a race to 7, 11, 15 or 21, or an
+- **Court time:** the clock, second of the round buttons on the start screen: a firm buzz before your booking ends.
+- **Training:** the cone, first of the round buttons on the start screen: points only, a race to 7, 11, 15 or 21, or an
   Americano with 16, 24 or 32 points.

@@ -3,12 +3,12 @@
 // Run with: npm test
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { T, w, log, games, startMatch, playWonMatch } from './helpers.mjs'
+import { ROUND, T, w, log, games, startMatch, playWonMatch } from './helpers.mjs'
 
 // ---- history ----
 
 test('empty history: a note, no delete button', () => {
-  w.launch().press(T.history)
+  w.launch().tapAt(...ROUND.history)
   assert.ok(w.has(T.noMatches))
   assert.equal(w.has(T.clearLog), false)
   w.press(T.back)
@@ -22,7 +22,7 @@ test('history: newest first with date, mode, duration, sets and result', () => {
   startMatch()
   games(1, 1)
   w.press(T.end).press(T.endConfirm)
-  w.press(T.history)
+  w.tapAt(...ROUND.history)
   const t = w.texts()
   assert.ok(t.indexOf(T.abandoned) < t.indexOf('Sieg Wir'))
   assert.ok(t.includes('6:0  6:0'))
@@ -50,7 +50,7 @@ test('history shows 10 matches, "Ältere anzeigen" the rest, at most 30 are kept
   assert.equal(log().length, 30)
   playWonMatch(0)
   assert.equal(log().length, 30)
-  w.press(T.history)
+  w.tapAt(...ROUND.history)
   assert.equal(w.texts().filter((x) => x.startsWith('Sieg ')).length, 10)
   w.zos.scrollTop = 700
   w.press('Ältere anzeigen (20)')
@@ -62,7 +62,7 @@ test('history: hold to arm a card, tap again to delete it, the list stays in pla
   w.launch()
   playWonMatch(0)
   playWonMatch(1)
-  w.press(T.history)
+  w.tapAt(...ROUND.history)
   w.hold('Sieg Die')
   assert.ok(w.has(T.deleteEntry))
   w.zos.scrollTop = 120
@@ -76,7 +76,7 @@ test('history: hold to arm a card, tap again to delete it, the list stays in pla
 test('history: an armed card falls back after 3 s, a short tap never deletes', () => {
   w.launch()
   playWonMatch(0)
-  w.press(T.history)
+  w.tapAt(...ROUND.history)
   w.press('Sieg Wir')
   assert.equal(w.has(T.deleteEntry), false)
   w.hold('Sieg Wir').tick(3100)
@@ -88,7 +88,7 @@ test('history: an armed card falls back after 3 s, a short tap never deletes', (
 test('history: scrolling on an armed card does not delete it', () => {
   w.launch()
   playWonMatch(0)
-  w.press(T.history)
+  w.tapAt(...ROUND.history)
   w.hold('Sieg Wir')
   w.slide(T.deleteEntry, -80)
   assert.equal(log().length, 1)
@@ -97,7 +97,7 @@ test('history: scrolling on an armed card does not delete it', () => {
 test('history: scrolling the page over a card never arms or deletes it', () => {
   w.launch()
   playWonMatch(0)
-  w.press(T.history)
+  w.tapAt(...ROUND.history)
   w.scrollOn('Sieg Wir')
   assert.equal(w.has(T.deleteEntry), false)
   w.scrollOn('Sieg Wir', -120, 80)
@@ -111,7 +111,7 @@ test('history: only one card is armed at a time', () => {
   w.launch()
   playWonMatch(0)
   playWonMatch(1)
-  w.press(T.history)
+  w.tapAt(...ROUND.history)
   w.hold('Sieg Wir')
   w.hold('Sieg Die')
   assert.equal(w.texts().filter((x) => x === T.deleteEntry).length, 1)
@@ -121,7 +121,7 @@ test('history: only one card is armed at a time', () => {
 test('"Verlauf löschen" needs a second tap within 3 s', () => {
   w.launch()
   playWonMatch(0)
-  w.press(T.history).press(T.clearLog)
+  w.tapAt(...ROUND.history).press(T.clearLog)
   assert.ok(w.has(T.clearConfirm))
   w.tick(3100)
   assert.ok(w.has(T.clearLog))
@@ -144,7 +144,7 @@ test('history: deleting a card after "Ältere anzeigen" keeps all matches shown'
   }))
   w.files.set('log.json', JSON.stringify(entries.reverse()))
   w.launch()
-  w.press(T.history)
+  w.tapAt(...ROUND.history)
   w.press('Ältere anzeigen (2)')
   assert.equal(w.texts().filter((x) => x.startsWith('Sieg ')).length, 12)
   w.hold('Sieg Die')
