@@ -4,6 +4,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  BAR,
   T,
   w,
   team,
@@ -148,7 +149,7 @@ test('a won match: SIEG, "Match vorbei", no more points, one tap on "Ende" files
   assert.deepEqual(setTexts(0), ['6', '6'])
   tapTeam(1)
   assert.equal(saved('match').moves.length, 48)
-  w.press(T.end)
+  w.tapAt(...BAR.end)
   assert.equal(w.url, 'page/start')
   assert.equal(w.has(T.resume), false)
   assert.equal(log().length, 1)

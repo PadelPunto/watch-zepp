@@ -3,7 +3,7 @@
 // Run with: npm test
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { ROUND, T, w, log, games, startMatch, playWonMatch } from './helpers.mjs'
+import { BAR, ROUND, T, w, log, games, startMatch, playWonMatch } from './helpers.mjs'
 
 // ---- history ----
 
@@ -21,7 +21,7 @@ test('history: newest first with date, mode, duration, sets and result', () => {
   w.tick(3600000)
   startMatch()
   games(1, 1)
-  w.press(T.end).press(T.endConfirm)
+  w.tapAt(...BAR.end).press(T.endConfirm)
   w.tapAt(...ROUND.history)
   const t = w.texts()
   assert.ok(t.indexOf(T.abandoned) < t.indexOf('Sieg Wir'))

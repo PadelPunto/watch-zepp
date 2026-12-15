@@ -3,7 +3,7 @@
 // Run with: npm test
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { ROUND, T, w, pointText, gamesText, log, tapTeam, points, games, startMatch } from './helpers.mjs'
+import { BAR, ROUND, T, w, inst, pointText, gamesText, log, tapTeam, points, games, startMatch } from './helpers.mjs'
 
 // ---- leaving and coming back ----
 
@@ -11,10 +11,12 @@ test('"Ende" first asks; "Rückgängig" turns into "Verlassen" for 3 seconds', (
   w.launch()
   startMatch()
   tapTeam(0)
-  w.press(T.end)
+  w.tapAt(...BAR.end)
   assert.ok(w.has(T.endConfirm) && w.has(T.leave))
+  assert.equal(inst().undoBtn.props.visible, false, 'the symbol pill gives way')
   w.tick(3100)
-  assert.ok(w.has(T.end) && w.has(T.undo))
+  assert.ok(!w.has(T.endConfirm) && !w.has(T.leave))
+  assert.ok(inst().undoBtn.props.visible && inst().stopBtn.props.visible, '↺ and ■ are back')
   assert.equal(w.url, 'page/match')
 })
 
@@ -22,7 +24,7 @@ test('"Ende" twice files an unfinished match as abandoned', () => {
   w.launch()
   startMatch()
   games(0, 2)
-  w.press(T.end).press(T.endConfirm)
+  w.tapAt(...BAR.end).press(T.endConfirm)
   assert.equal(w.url, 'page/start')
   assert.equal(log()[0].abandoned, true)
   assert.equal(w.files.has('match.json'), false)
@@ -34,7 +36,7 @@ test('"Ende" twice files an unfinished match as abandoned', () => {
 test('"Ende" at 0:0 leaves at once and keeps nothing', () => {
   w.launch()
   startMatch()
-  w.press(T.end)
+  w.tapAt(...BAR.end)
   assert.equal(w.url, 'page/start')
   assert.equal(log().length, 0)
   assert.equal(w.files.has('match.json'), false)
@@ -45,12 +47,12 @@ test('"Verlassen" goes back to the start page; "Weiter" continues the same match
   startMatch()
   games(0, 1)
   points(1, 2)
-  w.press(T.end).press(T.leave)
+  w.tapAt(...BAR.end).press(T.leave)
   assert.equal(w.url, 'page/start')
   assert.ok(w.has(T.resume))
   w.press(T.resume)
   assert.deepEqual([gamesText(0), pointText(1)], ['1', '30'])
-  w.press(T.undo)
+  w.tapAt(...BAR.undo)
   assert.equal(pointText(1), '15')
 })
 
@@ -58,7 +60,7 @@ test('"Neues Spiel" over an open match asks first and files the old one', () => 
   w.launch()
   startMatch()
   games(1, 1)
-  w.press(T.end).press(T.leave)
+  w.tapAt(...BAR.end).press(T.leave)
   w.press(T.newGame)
   assert.ok(w.has(T.endOld))
   assert.equal(w.url, 'page/start')
@@ -88,7 +90,7 @@ test('waking the watch: back into the match during it, the watch face after it',
   w.screenOff(15000)
   assert.equal(w.url, 'page/match')
   assert.equal(pointText(0), '15')
-  w.press(T.end).press(T.endConfirm)
+  w.tapAt(...BAR.end).press(T.endConfirm)
   w.screenOff(5000) // back within 10 s: the app is still there
   assert.equal(w.url, 'page/start')
   w.screenOff(15000)
@@ -99,6 +101,6 @@ test('after "Verlassen" the next app start has no wake-up relaunch left over', (
   w.launch()
   startMatch()
   tapTeam(0)
-  w.press(T.end).press(T.leave)
+  w.tapAt(...BAR.end).press(T.leave)
   assert.equal(w.zos.relaunch, false)
 })

@@ -5,6 +5,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { STRINGS } from '../../locales/index.js'
 import {
+  BAR,
   ROUND,
   T,
   w,
@@ -57,7 +58,7 @@ test('team colors reach the match and the history', () => {
   startMatch()
   assert.equal(team(0).name.w.props.color, 0xffa24c)
   games(0, 12)
-  w.press(T.end).tapAt(...ROUND.history)
+  w.tapAt(...BAR.end).tapAt(...ROUND.history)
   assert.equal(w.find('Sieg Wir').props.color, 0xffa24c)
 })
 
@@ -100,7 +101,7 @@ test('after "Verlassen": new names and colors count in the open match, new rules
   w.press(T.done)
   startMatch()
   points(0, 3)
-  w.press(T.end).press(T.leave)
+  w.tapAt(...BAR.end).press(T.leave)
   openOptions()
   assert.ok(w.has(T.rulesLater))
   option(T.optMode) // golden point, for the next match
@@ -111,7 +112,7 @@ test('after "Verlassen": new names and colors count in the open match, new rules
   assert.equal(team(0).name.w.props.color, 0xffa24c)
   points(1, 3)
   assert.equal(hint(), T.deuce, 'still advantage scoring')
-  w.press(T.end).press(T.endConfirm)
+  w.tapAt(...BAR.end).press(T.endConfirm)
   assert.deepEqual(
     [log()[0].names, log()[0].colors],
     [
@@ -149,7 +150,7 @@ test('short sets: option "Spiele pro Satz" 4, tiebreak at 4:4, the match is won 
   points(0, 7)
   assert.ok(won(0))
   assert.equal(saved('match').state.cfg.games, 4, 'the match keeps its set length')
-  w.press(T.end).tapAt(...ROUND.history)
+  w.tapAt(...BAR.end).tapAt(...ROUND.history)
   assert.ok(w.has('4:0  5:4'))
 })
 
@@ -157,7 +158,7 @@ test('short sets: changing "Spiele pro Satz" after "Verlassen" counts only from 
   w.launch()
   startMatch()
   games(0, 2)
-  w.press(T.end).press(T.leave)
+  w.tapAt(...BAR.end).press(T.leave)
   openOptions()
   option(T.optGames)
   w.press(T.done).press(T.resume)
@@ -285,7 +286,7 @@ test('an open training gets no "rules count from the next match" hint, it has no
   w.launch()
   openTraining().press(T.go).tapAt(195, 300)
   points(0, 3)
-  w.press(T.end).press(T.leave)
+  w.tapAt(...BAR.end).press(T.leave)
   openOptions()
   assert.equal(w.has(T.rulesLater), false)
 })

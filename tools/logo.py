@@ -1,6 +1,6 @@
 # Draws the Padel Punto logo (racket + ball) at 4x and downsamples for smooth edges.
 # Usage: python3 tools/logo.py assets/default.s [preview.png]  (writes icon.png and img/: logo, logo_small,
-# racket, clock, clock_on, cone, history and gear with their _press images, and ball)
+# racket, clock, clock_on, cone, history, gear, bar_undo and bar_stop with their _press images, and ball)
 import math
 import os
 import sys
@@ -156,6 +156,39 @@ def gear_button(size, bg):
     d.ellipse([c - hole, c - hole, c + hole, c + hole], fill=bg)
     return img.resize((size, size), Image.LANCZOS)
 
+# The pill under the match cards, in two halves: undo (a circular arrow, as on the round watches)
+# on the left, end (a stop square) on the right, with a thin divider. Normal in C.pill, pressed
+# in C.tile (theme.js); each half is its own button image.
+def bar_half(w, h, bg, icon, left):
+    S = 4
+    W, H = w * S, h * S
+    img = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    r = H // 2
+    # a pill twice as wide, cut in half: round on the outer side only
+    if left:
+        d.rounded_rectangle([0, 0, W + r * 2, H - 1], radius=r, fill=bg)
+    else:
+        d.rounded_rectangle([-r * 2, 0, W - 1, H - 1], radius=r, fill=bg)
+        d.rectangle([0, H * 0.27, S * 1.5, H * 0.73], fill=(58, 64, 71, 255))
+    fg = (214, 219, 223, 255)
+    c, cy, lw = W / 2, H / 2, round(S * 2.2)
+    if icon == 'undo':
+        # the ↺ of the round-watch drafts (24-unit grid): a circle of radius 7.5 open at the top
+        # left, its end marked by a corner pointing into the gap
+        k = H * 0.24 / 7.5
+        P = lambda u, v: (c + (u - 12) * k, cy + (v - 12) * k)
+        rr = 7.5 * k
+        d.arc([c - rr, cy - rr, c + rr, cy + rr], start=225, end=540, fill=fg, width=lw)
+        pts = [P(4.5, 3.5), P(4.5, 7.7), P(8.7, 7.7)]
+        d.line(pts, fill=fg, width=lw, joint='curve')
+        for x_, y_ in pts + [P(4.5, 12)]:
+            d.ellipse([x_ - lw / 2, y_ - lw / 2, x_ + lw / 2, y_ + lw / 2], fill=fg)
+    else:
+        q = H * 0.17
+        d.rounded_rectangle([c - q, cy - q, c + q, cy + q], radius=S * 2.5, fill=fg)
+    return img.resize((w, h), Image.LANCZOS)
+
 # The ball alone, on the serving team's card in a training (page/match).
 def ball(size):
     S = size * 4
@@ -172,6 +205,10 @@ if __name__ == '__main__':
     for name, draw in (('cone', cone_button), ('clock', clock_button), ('history', history_button), ('gear', gear_button)):
         draw(60, (28, 31, 34, 255)).save(f'{out}/img/{name}.png')
         draw(60, (35, 39, 44, 255)).save(f'{out}/img/{name}_press.png')
+    # the pill with undo and end under the match cards
+    for icon in ('undo', 'stop'):
+        for suffix, bg in (('', (28, 31, 34, 255)), ('_press', (35, 39, 44, 255))):
+            bar_half(100, 46, bg, icon, icon == 'undo').save(f'{out}/img/bar_{icon}{suffix}.png')
     lime = (212, 245, 60, 255)
     clock_button(60, (28, 31, 34, 255), lime).save(f'{out}/img/clock_on.png')
     clock_button(60, (35, 39, 44, 255), lime).save(f'{out}/img/clock_on_press.png')

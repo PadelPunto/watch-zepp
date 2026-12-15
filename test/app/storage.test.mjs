@@ -4,6 +4,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  BAR,
   ROUND,
   T,
   w,
@@ -35,12 +36,14 @@ test('storage full at "Ende": the match is kept for "Weiter" and filed once ther
   startMatch()
   games(0, 1)
   w.full = true
-  w.press(T.end).press(T.endConfirm)
+  w.tapAt(...BAR.end).press(T.endConfirm)
   assert.equal(w.url, 'page/start')
   assert.ok(w.zos.toasts.includes(T.saveFailed))
   assert.ok(w.has(T.resume))
   w.full = false
-  w.press(T.resume).press(T.end).press(T.endConfirm)
+  w.press(T.resume)
+    .tapAt(...BAR.end)
+    .press(T.endConfirm)
   assert.equal(log().length, 1)
   assert.equal(w.has(T.resume), false)
 })
@@ -49,7 +52,7 @@ test('storage full at "Neues Spiel": the old match is not overwritten', () => {
   w.launch()
   startMatch()
   games(0, 1)
-  w.press(T.end).press(T.leave)
+  w.tapAt(...BAR.end).press(T.leave)
   w.full = true
   w.press(T.newGame).press(T.endOld)
   assert.equal(w.url, 'page/start')
@@ -98,7 +101,7 @@ test('"Weiter" rebuilds the score from the saved points, even if the saved score
   w.launch()
   startMatch()
   points(0, 2)
-  w.press(T.end).press(T.leave)
+  w.tapAt(...BAR.end).press(T.leave)
   const m = saved('match')
   m.state.points = [3, 3]
   w.files.set('match.json', JSON.stringify(m))

@@ -4,7 +4,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { STRINGS } from '../../locales/index.js'
-import { T, CARD_Y, w, saved, tapTeam, points, startMatch, option, openOptions } from './helpers.mjs'
+import { BAR, T, CARD_Y, w, inst, saved, tapTeam, points, startMatch, option, openOptions } from './helpers.mjs'
 
 const listen = () => {
   for (let i = 0; i < 40; i++) w.tick(100)
@@ -33,10 +33,10 @@ test('announcement: says the score after each point and undo', () => {
   // 15:15 had just begun ("fünfzehn"), the next point cut it off before "beide".
   assert.deepEqual(w.zos.sound.played, ['voice/en/p15.mp3', 'voice/en/p15.mp3', 'voice/en/p30.mp3'])
   w.zos.sound.played.length = 0
-  w.press(T.undo)
+  w.tapAt(...BAR.undo)
   listen()
   assert.deepEqual(w.zos.sound.played, ['voice/en/p15.mp3', 'voice/en/all.mp3'])
-  w.press(T.end).press(T.leave)
+  w.tapAt(...BAR.end).press(T.leave)
   assert.equal(w.zos.sound.volume, 60, 'old volume back after leaving')
 })
 
@@ -45,7 +45,11 @@ test('announcement: leaving the match while a word loads plays nothing afterward
   w.launch()
   startMatch()
   w.tapAt(60, CARD_Y[0] + 90) // point; the first word is loading (50 ms)
-  w.press(T.end).press(T.leave)
+  // ■ right away, without the quarter second a finger needs between two taps
+  const stop = inst().stopBtn
+  stop.props.click_func(stop)
+  w.flush()
+  w.press(T.leave)
   assert.equal(w.url, 'page/start')
   listen()
   assert.deepEqual(w.zos.sound.played, [])
@@ -64,7 +68,7 @@ test('announcement: a won game is called with the winner color, in every languag
   tapTeam(1)
   listen()
   assert.deepEqual(w.zos.sound.played.slice(-2), ['voice/en/c_blue.mp3', 'voice/en/won.mp3'])
-  w.press(T.undo)
+  w.tapAt(...BAR.undo)
   listen()
   assert.deepEqual(w.zos.sound.played.slice(-2), ['voice/en/p40.mp3', 'voice/en/p0.mp3'], 'undo calls the score')
 })

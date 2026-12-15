@@ -91,6 +91,9 @@ export const ROUND = { training: [72, 372], court: [154, 372], history: [236, 37
 // A set court time: the clock in the row is lime.
 export const clockOn = () => w.visible().some((x) => x.type === 'BUTTON' && x.props.normal_src === 'img/clock_on.png')
 
+// The pill under the match cards: undo (↺) on the left half, end (■) on the right (page/match.js).
+export const BAR = { undo: [145, 419], end: [245, 419] }
+
 // Court time: the clock, second in the row.
 export function openCourt() {
   w.tapAt(...ROUND.court)
@@ -132,7 +135,7 @@ export function openHistory() {
 export function playWonMatch(t = 0) {
   startMatch()
   games(t, 12)
-  w.press(T.end)
+  w.tapAt(...BAR.end)
   assert.equal(w.url, 'page/start')
 }
 

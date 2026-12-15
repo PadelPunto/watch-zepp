@@ -2,7 +2,7 @@
 // forgetting it. Bluetooth is the master mock in test/mock/zos.mjs.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { ROUND, T, w, saved, startMatch, points, openTraining } from './helpers.mjs'
+import { BAR, ROUND, T, w, saved, startMatch, points, openTraining } from './helpers.mjs'
 import {
   SCAN_MS,
   RETRY_MS,
@@ -277,13 +277,13 @@ test('panel: the board next to the time also with an open match; a damaged file 
   w.closeApp()
   w.files.set('panel.json', '{"code":"47","key":"x"}')
   w.launch()
-  if (w.url === 'page/match') w.press(T.end).press(T.leave)
+  if (w.url === 'page/match') w.tapAt(...BAR.end).press(T.leave)
   assert.ok(w.has(T.resume), 'open match')
   assert.equal(board(), undefined)
   w.closeApp()
   w.files.set('panel.json', JSON.stringify({ code: '4711', key: 'abcd1234' }))
   w.launch()
-  if (w.url === 'page/match') w.press(T.end).press(T.leave)
+  if (w.url === 'page/match') w.tapAt(...BAR.end).press(T.leave)
   const b = board()
   assert.ok(b)
   assert.ok(b.props.x > 195 && b.props.x < 290, 'right of the centered time')
@@ -338,7 +338,7 @@ test('match: connects to the paired tablet, sends the score on connect and after
   assert.deepEqual(m.g, [1, 0])
   assert.deepEqual(m.p, ['0', '0'])
   assert.equal(m.sw, 1, 'change of ends after the first game, though e names the game')
-  w.press(T.undo)
+  w.tapAt(...BAR.undo)
   m = sent()
   assert.equal(m.e, 'undo')
   assert.equal(m.sw, undefined, 'no change of ends on undo')
@@ -441,7 +441,7 @@ test('match: a failed last message does not hold up ending the match', () => {
   connect()
   points(0, 1)
   w.zos.ble.fail = 'write'
-  w.press(T.end).press(T.endConfirm)
+  w.tapAt(...BAR.end).press(T.endConfirm)
   settle(100)
   assert.equal(w.url, 'page/start')
   assert.equal(w.zos.ble.connections, 0, 'link closed')
@@ -456,7 +456,7 @@ test('match: tablet not found keeps searching with pauses; leaving the match sto
   settle(RETRY_MS[0] + 100)
   assert.ok(w.zos.ble.scanning, 'next search')
   points(0, 1)
-  w.press(T.end).press(T.leave)
+  w.tapAt(...BAR.end).press(T.leave)
   assert.equal(w.url, 'page/start')
   assert.equal(w.zos.ble.scanning, false)
   settle(20000)
@@ -485,7 +485,7 @@ test('match: "Beenden" and "Verlassen" send a last message (end / leave), then s
   pairedMatch()
   connect()
   points(0, 1)
-  w.press(T.end).press(T.endConfirm)
+  w.tapAt(...BAR.end).press(T.endConfirm)
   settle()
   let m = sent()
   assert.equal(m.e, 'end', 'ended: the tablet stops its clock')
@@ -496,7 +496,7 @@ test('match: "Beenden" and "Verlassen" send a last message (end / leave), then s
   startMatch()
   connect()
   points(1, 1)
-  w.press(T.end).press(T.leave)
+  w.tapAt(...BAR.end).press(T.leave)
   settle()
   m = sent()
   assert.equal(m.e, 'leave', 'left for later')
@@ -507,7 +507,7 @@ test('match: "Beenden" and "Verlassen" send a last message (end / leave), then s
 test('match: ending without a connection goes on at once', () => {
   pairedMatch()
   points(0, 1)
-  w.press(T.end).press(T.endConfirm)
+  w.tapAt(...BAR.end).press(T.endConfirm)
   w.flush()
   assert.equal(w.url, 'page/start')
   assert.equal(w.zos.ble.writes.length, 0)
@@ -518,7 +518,7 @@ test('match: no paired tablet or a training: no search and no board in the top b
   startMatch()
   assert.equal(w.zos.ble.scanning, false)
   assert.equal(link(), undefined)
-  w.press(T.end)
+  w.tapAt(...BAR.end)
   w.closeApp()
   w.files.set('panel.json', JSON.stringify({ code: '4711', key: KEY }))
   w.launch()

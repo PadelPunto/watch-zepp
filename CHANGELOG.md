@@ -25,6 +25,9 @@ All changes to Padel Punto, newest version first.
 
 ### 🔧 Changed
 
+- **Undo and End as symbols:** Under the cards there is now a slim pill with ↺ (undo) and ■
+  (end), the same signs the round watches will get. After ■, the pill grows wider and asks in
+  words: “Leave” or “End?”, so a mistap ends nothing.
 - **New start screen:** Under the big “New match” there is now a row of four round buttons:
   training, court time, history and options. Cone and clock no longer sit beside the logo; while a
   court time is set, the clock lights up in lime. With an open match “Continue” comes above, the row stays in

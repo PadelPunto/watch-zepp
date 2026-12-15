@@ -35,7 +35,6 @@ import {
   rect,
   tappable,
   button,
-  restyle,
   buzz,
   buzzSwitch,
   buzzSet,
@@ -75,6 +74,13 @@ const BALL = 48
 const BALL_X = 214
 const BALL_DY = 66
 const BAR_W = 232
+// The pill under the cards: undo on the left half, end on the right (img/bar_*.png, tools/logo.py).
+const PILL_X = 95
+const PILL_Y = 396
+const PILL_HALF = 100
+const PILL_H = 46
+// The same pill, wider, while "Beenden?" waits.
+const ASK_W = 300
 
 function pillProps(x, w, label, onClick, active) {
   return {
@@ -107,8 +113,14 @@ function clockText(ms) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 }
 
-function pillButton(x, w, label, onClick) {
-  return button(pillProps(x, w, label, onClick, false))
+// One half of the wide pill that asks before a match ends.
+function askProps(x, w, label, onClick, active) {
+  return {
+    ...pillProps(x, w, label, onClick, active),
+    y: px(PILL_Y),
+    h: px(PILL_H),
+    radius: px(PILL_H / 2),
+  }
 }
 
 Page(
@@ -208,16 +220,37 @@ Page(
         }),
       )
 
-      this.leftBtn = pillButton(12, 179, tr('undo'), () => this.tapLeft())
+      // Undo and end as a pill with two symbols, ↺ and ■, as on the round watches.
+      const half = (x, img, onClick) =>
+        button({
+          x: px(x),
+          y: px(PILL_Y),
+          w: px(PILL_HALF),
+          h: px(PILL_H),
+          normal_src: `img/bar_${img}.png`,
+          press_src: `img/bar_${img}_press.png`,
+          click_func: onClick,
+        })
+      this.undoBtn = half(PILL_X, 'undo', () => this.tapLeft())
+      this.stopBtn = half(PILL_X + PILL_HALF, 'stop', () => this.tapEnd())
       // A match with points played needs a second tap to end; it then goes to the log,
-      // marked as abandoned unless someone has won. While "Beenden?" waits, the undo button
-      // offers "Verlassen" instead: back to the start page, the match stays saved for "Weiter".
+      // marked as abandoned unless someone has won. While it waits, the pill grows wider and asks
+      // in words: "Verlassen" (back to the start page, the match stays saved for "Weiter") on
+      // the left, "Beenden?" in lime on the right. Two buttons with round corners make the halves;
+      // a square under each inner edge fills the round corners there, so it reads as one pill.
       this.endConfirm = confirmTwice(
         (on) => this.paintEnd(on),
         () => this.finish(),
         () => this.state.winner === null && hasStarted(this.state),
       )
-      this.endBtn = pillButton(199, 179, tr('end'), () => this.tapEnd())
+      const mid = PILL_X + PILL_HALF
+      const ask = (x, color) => rect({ x: px(x), y: px(PILL_Y), w: px(PILL_H / 2), h: px(PILL_H), color })
+      this.askFill = [ask(mid - PILL_H / 2, C.pill), ask(mid, C.ball)]
+      const askHalf = ASK_W / 2
+      this.leftBtn = button(askProps(mid - askHalf, askHalf, tr('leave'), () => this.tapLeft(), false))
+      this.endBtn = button(askProps(mid, askHalf, tr('endConfirm'), () => this.tapEnd(), true))
+      this.askParts = [...this.askFill, this.leftBtn, this.endBtn]
+      for (const b of this.askParts) b.setProperty(hmUI.prop.VISIBLE, false)
 
       // Won set: a banner in the winner's color over both cards ("SATZ · WIR · 6:4"), so the set
       // stands out without relying on the vibration. The buttons below stay free. Built last, so
@@ -480,18 +513,12 @@ Page(
       link.end(this.panelMessage([e]), then)
     },
 
-    // MORE replaces the button's props, so it gets all of them.
+    // While "Beenden?" waits: the two pills with words instead of the symbol pill.
     paintEnd(confirm) {
       this.confirming = confirm
-      const label = confirm ? tr('endConfirm') : tr('end')
-      restyle(
-        this.endBtn,
-        pillProps(199, 179, label, () => this.tapEnd(), confirm),
-      )
-      restyle(
-        this.leftBtn,
-        pillProps(12, 179, confirm ? tr('leave') : tr('undo'), () => this.tapLeft(), false),
-      )
+      const P = hmUI.prop
+      for (const b of [this.undoBtn, this.stopBtn]) b.setProperty(P.VISIBLE, !confirm)
+      for (const b of this.askParts) b.setProperty(P.VISIBLE, confirm)
     },
 
     // The break: after the side change hint, the badge counts down "Pause 1:25" once a second;

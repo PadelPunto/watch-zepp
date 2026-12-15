@@ -5,6 +5,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { px } from '../mock/zos.mjs'
 import {
+  BAR,
   ROUND,
   T,
   w,
@@ -68,7 +69,7 @@ test('training: cone → "Bis Ziel" 21 → serve → points only; NOCH tile, bal
   assert.ok(inst().bannerOn)
   assert.equal(ball().visible, false)
   assert.equal(team(0).tile.w.props.visible, false)
-  w.press(T.end)
+  w.tapAt(...BAR.end)
   assert.equal(w.url, 'page/start')
   const [entry] = log()
   assert.equal(entry.target, 21)
@@ -143,7 +144,7 @@ test("Americano: the server's serves left and the other team's next turn; it can
   assert.ok(inst().bannerOn)
   assert.ok(w.has(T.draw.toUpperCase()) && w.has('8:8'))
   assert.ok(!won(0) && !won(1))
-  w.press(T.end)
+  w.tapAt(...BAR.end)
   const [entry] = log()
   assert.equal(entry.total, 16)
   assert.equal(entry.winner, -1)
@@ -163,7 +164,7 @@ test('Americano: undo after the end brings the score back', () => {
   assert.equal(inst().state.winner, 0)
   w.tapAt(195, 222) // the banner
   w.tick(400)
-  w.press(T.undo)
+  w.tapAt(...BAR.undo)
   assert.equal(inst().state.winner, null)
   assert.deepEqual(inst().state.points, [9, 6])
   assert.equal(ball().visible, true)
@@ -174,7 +175,7 @@ test('training with an open match: the hint says so, "Los" files the match as ab
   w.launch()
   startMatch()
   points(0, 2)
-  w.press(T.end).press(T.leave)
+  w.tapAt(...BAR.end).press(T.leave)
   openTraining()
   assert.ok(w.has(T.trainEndsOld))
   w.press(T.go)
@@ -192,7 +193,7 @@ test('a normal match after a training counts games and sets again, with the team
   openTraining().press(T.go).tapAt(195, 300)
   assert.equal(team(0).name.w.props.text, 'GRÜN')
   points(0, 7)
-  w.press(T.end)
+  w.tapAt(...BAR.end)
   startMatch()
   assert.equal(inst().state.cfg.target, undefined)
   assert.equal(team(0).name.w.props.text, 'Toni')
@@ -217,7 +218,7 @@ test('a training survives closing the app: "Weiter" brings it back, "Ende" files
   assert.deepEqual(tile(0), ['16', T.toGo])
   assert.equal(ball().visible, true)
   assert.equal(hint(), T.trainTo.replace('{n}', '21'))
-  w.press(T.end).press(T.endConfirm)
+  w.tapAt(...BAR.end).press(T.endConfirm)
   assert.equal(w.url, 'page/start')
   const [entry] = log()
   assert.equal(entry.target, 21)

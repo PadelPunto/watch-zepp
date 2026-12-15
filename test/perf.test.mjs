@@ -12,6 +12,8 @@ import { STRINGS } from '../locales/index.js'
 
 // The round buttons on the start screen (test/app/helpers.mjs).
 const ROUND = { history: [236, 372], options: [318, 372] }
+// The undo/end pill under the match cards (test/app/helpers.mjs).
+const BAR = { undo: [145, 419], end: [245, 419] }
 
 const T = STRINGS.de
 const CARD_Y = [238, 54]
@@ -156,7 +158,7 @@ test('outside the match: no heart rate sensor, screen and buttons back to normal
   w.launch()
   startMatch()
   tapTeam(0)
-  w.press(T.end).press(T.endConfirm)
+  w.tapAt(...BAR.end).press(T.endConfirm)
   assert.equal(w.zos.hr.listeners.length, 0)
   assert.equal(w.zos.display.dropWristPaused, false)
   assert.equal(w.zos.display.palmPaused, false)
@@ -198,7 +200,7 @@ test('widgets per page stay within budget', () => {
   assert.ok(count() <= budget['page/serve'])
   w.tapAt(195, 300)
   assert.ok(count() <= budget['page/match'], `match: ${count()}`)
-  w.press(T.end).tapAt(...ROUND.history)
+  w.tapAt(...BAR.end).tapAt(...ROUND.history)
   assert.ok(count() <= 50, `history, first 10: ${count()}`)
   w.press('Ältere anzeigen (20)')
   assert.ok(count() <= 130, `history, all 30: ${count()}`)
@@ -217,7 +219,7 @@ test('no leaks: 100 rounds through every page leave no timers, listeners or page
     startMatch()
     tapTeam(0)
     w.heartRate(100 + i)
-    w.press(T.end).press(T.endConfirm)
+    w.tapAt(...BAR.end).press(T.endConfirm)
   }
   w.tick(10000)
   assert.equal(cost().pending.size, timers, 'timers left running')
@@ -232,7 +234,7 @@ test('the history keeps at most 30 matches, its file stays small', () => {
   for (let i = 0; i < 35; i++) {
     startMatch()
     for (let p = 0; p < 24 * 4; p++) tapTeam(0)
-    w.press(T.end)
+    w.tapAt(...BAR.end)
   }
   const size = w.files.get('log.json').length
   assert.equal(JSON.parse(w.files.get('log.json')).length, 30)
@@ -253,9 +255,9 @@ test('undo and "Weiter" in an 800-point match: rebuilding the score is cheap', (
   const ms = (performance.now() - t0) / 50
   assert.ok(ms < 2, `${ms.toFixed(2)} ms for 800 points`)
   resetCost()
-  w.press(T.undo)
+  w.tapAt(...BAR.undo)
   assert.equal(cost().writes, 1)
-  w.press(T.end).press(T.leave)
+  w.tapAt(...BAR.end).press(T.leave)
   w.press(T.resume)
   assert.equal(w.page.inst.moves.length, 799)
 })

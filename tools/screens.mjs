@@ -49,7 +49,7 @@ tap(1, 1)
 screens.match = snap()
 
 // Training to 21, own team (green) serves first: 20:17 is a match point for green.
-w.press('End').press('Leave')
+w.tapAt(245, 419).press('Leave')
 w.tapAt(72, 372) // the cone, first of the round buttons
 w.press('Start')
 w.tapAt(195, 300)

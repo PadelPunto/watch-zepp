@@ -3,7 +3,7 @@
 // Run with: npm test
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { T, w, hint, saved, tapTeam, games, startMatch, option, openOptions } from './helpers.mjs'
+import { BAR, T, w, hint, saved, tapTeam, games, startMatch, option, openOptions } from './helpers.mjs'
 
 // ---- break at a change of ends ----
 
@@ -44,13 +44,13 @@ test('break: the next point or undo ends it', () => {
   assert.equal(hint(), '')
   w.tick(90000)
   assert.ok(!vibeTypes().some((v) => v.join() === pauseEnd.join()), 'no buzz for a break that ended')
-  w.press(T.undo) // back to 3:0 at 0:0 points, the break does not come back
+  w.tapAt(...BAR.undo) // back to 3:0 at 0:0 points, the break does not come back
   w.tick(6000)
   assert.equal(hint(), '')
   games(0, 2) // 5:0
   w.tick(6000)
   assert.equal(hint(), 'Pause 1:24')
-  w.press(T.undo)
+  w.tapAt(...BAR.undo)
   assert.equal(hint(), '')
 })
 
@@ -133,7 +133,7 @@ test('break: off by default; the option switches it on, old seconds values fall 
   w.tick(6000)
   assert.equal(hint(), '', 'no break when off')
   w.files.set('cfg.json', JSON.stringify({ pause: 90 }))
-  w.press(T.end).press(T.leave)
+  w.tapAt(...BAR.end).press(T.leave)
   openOptions()
   assert.equal(saved('cfg').pause, 90)
   option(T.optPause)
@@ -147,7 +147,7 @@ test('break: off in the options, and never after the match', () => {
   games(0, 3)
   w.tick(6000)
   assert.equal(hint(), '')
-  w.press(T.end).press(T.endConfirm)
+  w.tapAt(...BAR.end).press(T.endConfirm)
   w.files.set('cfg.json', JSON.stringify({ bestOf: 1 }))
   w.press(T.newGame).tapAt(195, 300)
   games(0, 2)
@@ -161,7 +161,7 @@ test('break: leaving the match stops the countdown', () => {
   w.launch()
   startMatch()
   games(0, 3)
-  w.press(T.end).press(T.leave)
+  w.tapAt(...BAR.end).press(T.leave)
   w.zos.vibes.length = 0
   w.tick(100000)
   assert.deepEqual(vibeTypes(), [])

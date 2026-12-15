@@ -3,7 +3,7 @@
 // Run with: npm test
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { T, w, pointText, saved, points, startMatch, openCourt, at, courtTime, clockOn } from './helpers.mjs'
+import { BAR, T, w, pointText, saved, points, startMatch, openCourt, at, courtTime, clockOn } from './helpers.mjs'
 
 // ---- court time ----
 
@@ -54,7 +54,7 @@ test('court time: reminder and end open the alert page, also from a closed app; 
   w.press(T.ok)
   assert.equal(w.url, 'page/match')
   assert.equal(pointText(0), '30', 'the match goes on')
-  w.press(T.end).press(T.leave)
+  w.tapAt(...BAR.end).press(T.leave)
   w.closeApp()
   w.tick(6 * 60000)
   assert.equal(w.alarmsDue(), 1)
@@ -62,7 +62,7 @@ test('court time: reminder and end open the alert page, also from a closed app; 
   assert.ok(w.has(T.courtOver))
   w.press(T.ok)
   assert.equal(w.url, 'page/match', 'open match: back into it')
-  w.press(T.end).press(T.leave)
+  w.tapAt(...BAR.end).press(T.leave)
   assert.equal(clockOn(), false, 'grey again after it is over')
 })
 

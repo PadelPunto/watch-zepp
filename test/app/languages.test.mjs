@@ -7,6 +7,7 @@ import { SCREEN } from '../mock/watch.mjs'
 import { STRINGS } from '../../locales/index.js'
 import { getTextLayout } from '../mock/zos.mjs'
 import {
+  BAR,
   ROUND,
   T,
   w,
@@ -63,7 +64,7 @@ function tour(L) {
   look()
   w.tick(6000)
   look()
-  w.press(L.end)
+  w.tapAt(...BAR.end)
   w.tapAt(...ROUND.history)
   look()
   w.hold(w.texts().find((t) => t.includes('6:0')))
@@ -137,7 +138,7 @@ test('layout: every widget on every page stays on the screen', () => {
   check()
   games(0, 12)
   check()
-  w.press(T.end).tapAt(...ROUND.history)
+  w.tapAt(...BAR.end).tapAt(...ROUND.history)
   check()
 })
 
@@ -174,7 +175,7 @@ test('third set without tiebreak: two-digit games (12:10) fit on the card, the b
   assert.ok(w.has('12:10'), 'banner score')
   check()
   w.tick(4000)
-  w.press(T.end).tapAt(...ROUND.history)
+  w.tapAt(...BAR.end).tapAt(...ROUND.history)
   assert.ok(w.has('6:0  0:6  12:10'))
   check()
   assert.deepEqual(tooWide, [])
@@ -214,14 +215,14 @@ for (const lang of ['de', 'en', 'es', 'it', 'fr']) {
     check()
     points(0, 23)
     check()
-    w.press(L.end).press(L.endConfirm)
+    w.tapAt(...BAR.end).press(L.endConfirm)
     openTraining()
     w.press(L.trainKind) // back to "Bis Ziel"
     w.press(L.go)
     w.tapAt(195, 300)
     points(0, 20) // match point
     check()
-    w.press(L.end).press(L.endConfirm)
+    w.tapAt(...BAR.end).press(L.endConfirm)
     w.tapAt(...ROUND.options)
     for (let i = 0; i < 7; i++) {
       w.press(L.optColor0)
@@ -237,10 +238,10 @@ for (const lang of ['de', 'en', 'es', 'it', 'fr']) {
     games(0, 12)
     w.tick(6000)
     check()
-    w.press(L.end) // won: files it at once
+    w.tapAt(...BAR.end) // won: files it at once
     w.press(L.newGame).tapAt(195, 300)
     games(1, 1)
-    w.press(L.end)
+    w.tapAt(...BAR.end)
     check()
     w.press(L.leave)
     check()

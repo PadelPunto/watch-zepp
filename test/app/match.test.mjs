@@ -5,6 +5,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { getTextLayout, px } from '../mock/zos.mjs'
 import {
+  BAR,
   ROUND,
   T,
   CARD_Y,
@@ -53,12 +54,12 @@ test('points count 0, 15, 30, 40, game; the own team is the lower card', () => {
 test('"Rückgängig" takes back points across a game, and does nothing at 0:0', () => {
   w.launch()
   startMatch()
-  w.press(T.undo)
+  w.tapAt(...BAR.undo)
   assert.equal(pointText(0), '0')
   games(0, 1)
   tapTeam(1)
-  w.tick(400).press(T.undo)
-  w.tick(400).press(T.undo)
+  w.tick(400).tapAt(...BAR.undo)
+  w.tick(400).tapAt(...BAR.undo)
   assert.deepEqual([gamesText(0), pointText(0), pointText(1)], ['0', '40', '0'])
   assert.deepEqual(saved('match').moves, [0, 0, 0])
 })
@@ -113,7 +114,7 @@ test('team cards are tinted in the team colors, also on "Wer schlägt auf?"', ()
   w.tapAt(195, 300)
   assert.equal(cardAt(CARD_Y[0]), GREEN_CARD)
   assert.equal(cardAt(CARD_Y[1]), BLUE_CARD)
-  w.press(T.end)
+  w.tapAt(...BAR.end)
   w.tapAt(...ROUND.options)
   option(T.optColor1) // blue → orange
   option(T.optColor0) // green → blue (free now)
@@ -138,7 +139,7 @@ test("a won game lights up the winner's games tile for a moment; undo puts it ou
   w.tapAt(60, CARD_Y[1] + 90).tick(250)
   points(1, 3)
   assert.equal(tile(1), 0xd4f53c)
-  w.press(T.undo)
+  w.tapAt(...BAR.undo)
   assert.notEqual(tile(1), 0xd4f53c)
 })
 
@@ -212,7 +213,7 @@ test('banner: a tap closes it without counting a point; the won match says SIEG'
   points(0, 3)
   w.tapAt(60, CARD_Y[0] + 90) // 6:0 6:1
   assert.deepEqual(bannerTexts(), [T.win, T.us, '6:1'])
-  w.press(T.undo)
+  w.tapAt(...BAR.undo)
   assert.equal(inst().bannerOn, false, 'undo closes it')
 })
 
@@ -220,7 +221,7 @@ test('"Rückgängig" after the last point brings the match back', () => {
   w.launch()
   startMatch()
   games(0, 12)
-  w.press(T.undo)
+  w.tapAt(...BAR.undo)
   assert.equal(won(0), false)
   assert.equal(pointText(0), '40')
   tapTeam(0)
@@ -298,7 +299,7 @@ test('heart rate: "--" until the sensor has a value; option "Aus" leaves the sen
   assert.ok(w.has('--'))
   w.heartRate(142)
   assert.ok(w.has('142'))
-  w.press(T.end) // nothing played: leaves at once
+  w.tapAt(...BAR.end) // nothing played: leaves at once
   assert.equal(w.zos.hr.listeners.length, 0)
   openOptions()
   option(T.optHr)
@@ -314,7 +315,7 @@ test('"Display im Match": "Immer an" keeps the screen lit and gives it back afte
   startMatch()
   assert.ok(w.zos.display.dropWristPaused && w.zos.display.palmPaused)
   assert.ok(w.zos.display.brightTime > 0)
-  w.press(T.end)
+  w.tapAt(...BAR.end)
   assert.equal(w.zos.display.dropWristPaused, false)
   openOptions()
   option(T.optScreen)
@@ -356,7 +357,7 @@ test('a mistyped winning point can still be undone until "Ende" is tapped', () =
   assert.equal(log().length, 0, 'not filed before "Ende"')
   w.tapAt(195, 222) // the banner
   w.tick(400)
-  w.press(T.undo)
+  w.tapAt(...BAR.undo)
   assert.ok(!won(0))
   assert.equal(inst().state.winner, null)
   assert.equal(pointText(0), '40')

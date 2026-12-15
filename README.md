@@ -66,7 +66,7 @@
     </td>
     <td valign="top">
       <h4>↩️ Oops-proof</h4>
-      <p>Undo as many points as you like, even a mistyped winning point, until you tap “End”. An unfinished match is saved and waits for you.</p>
+      <p>Undo as many points as you like with ↺, even a mistyped winning point, until you end the match with ■. An unfinished match is saved and waits for you.</p>
       <h4></h4>
     </td>
   </tr>
@@ -89,7 +89,7 @@ Every option on the watch, with its values and the padel rules behind it: **[Opt
 - **Your point of view:** your team at the bottom, a lime bar shows who serves from which side
 - **Who serves first:** pick a team, or let a spinning racket decide (a fair 50:50)
 - **Score call** (optional): in English, the padel standard, offline, low or high volume
-- **Undo** any number of points, even the winning one until you tap “End”
+- **Undo** any number of points with ↺, even the winning one until you end the match with ■
 - **Court time:** a firm buzz before your booking ends, even with the app closed
 - **Heart rate, clock and match time** on screen
 - **Training:** points only, a race to 7, 11, 15 or 21, or an Americano with 16, 24 or 32 points

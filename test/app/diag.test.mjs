@@ -4,7 +4,20 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { DEVICE } from '../mock/zos.mjs'
-import { T, w, saved, tapTeam, points, games, startMatch, openInfo, openDiag, openCourt, LOGO } from './helpers.mjs'
+import {
+  BAR,
+  T,
+  w,
+  saved,
+  tapTeam,
+  points,
+  games,
+  startMatch,
+  openInfo,
+  openDiag,
+  openCourt,
+  LOGO,
+} from './helpers.mjs'
 
 // ---- diagnosis and error log ----
 
@@ -29,7 +42,7 @@ test('diagnosis: watch, app version, storage and the match count', () => {
   w.launch()
   startMatch()
   games(0, 12)
-  w.press(T.end)
+  w.tapAt(...BAR.end)
   openDiag()
   for (const t of [
     DEVICE.deviceName,
@@ -106,7 +119,7 @@ test('error log: a failing page keeps the app running, logs where and why, toast
   w.allowErrors = true
   w.launch()
   startMatch()
-  w.press(T.end)
+  w.tapAt(...BAR.end)
   breakHeartRate()
   w.press(T.newGame).tapAt(195, 300)
   assert.equal(w.url, 'page/match')
@@ -132,7 +145,7 @@ test('error log: keeps the newest 10, shown on the diagnosis page, cleared with 
   breakHeartRate()
   points(0, 12)
   assert.equal(saved('errors').length, 10)
-  w.press(T.end).press(T.leave)
+  w.tapAt(...BAR.end).press(T.leave)
   openDiag()
   assert.ok(w.texts().some((t) => t.endsWith('touch: sensor broken')))
   assert.equal(w.has(T.diagNoErrors), false)
