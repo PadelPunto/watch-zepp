@@ -25,3 +25,7 @@ tools/store_art.py
 .claude/
 # simulator log
 sim-debug.log
+# Built watch apps and never a signing key
+*.zab
+*.jks
+*.keystore
