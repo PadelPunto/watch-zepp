@@ -5,6 +5,7 @@
 # tablet pairing). app.json and the icon are changed only while this runs and put back afterwards,
 # also when it fails or is stopped.
 # Usage: npm run preview-test          (zeus preview: pick the watch, scan the QR code)
+#        npm run preview-test -- -t "Amazfit Bip 6"   (no watch picker, e.g. when run by a script)
 #        bash tools/test_preview.sh --dry   only shows what would change, installs nothing
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -40,4 +41,4 @@ if [ "${1:-}" = --dry ]; then
 fi
 
 echo "Installing as PP BETA $TEST_VERSION (appId $TEST_ID). The real Padel Punto on the watch stays as it is."
-zeus preview
+zeus preview "$@"
