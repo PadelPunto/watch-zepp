@@ -33,9 +33,20 @@ function drop(path) {
 // the old one goes first; should the watch die right then, read() finds the spare file.
 function swap(key) {
   const names = { oldPath: spare(key), newPath: file(key) }
-  if (renameSync(names) === 0) return true
+  if (moved(key, renameSync(names))) return true
   drop(file(key))
-  return renameSync(names) === 0
+  return moved(key, renameSync(names))
+}
+
+// Success is 0; should a watch answer otherwise although the file moved, the files tell (and the
+// real file must not be dropped then).
+function moved(key, result) {
+  if (result === 0) return true
+  try {
+    return !statSync({ path: spare(key) }) && !!statSync({ path: file(key) })
+  } catch (e) {
+    return false
+  }
 }
 
 // The spare file counts only if the real one is missing or damaged.

@@ -50,6 +50,23 @@ test('a watch that cannot rename onto an existing file still saves', () => {
   assert.deepEqual(read('match', null), NEW)
 })
 
+test('a watch whose rename works but does not answer 0 keeps the file', () => {
+  // Taking 'not 0' for a failure would drop the file it just moved and write a second time, with
+  // a moment in which no file holds the match.
+  globalThis.zosRename = 'okNonZero'
+  write('match', OLD)
+  const before = globalThis.zos
+  globalThis.zos = { cost: { writes: 0, bytes: 0 } }
+  try {
+    assert.equal(write('match', NEW), true)
+    assert.equal(globalThis.zos.cost.writes, 1, 'only the spare file is written')
+  } finally {
+    globalThis.zos = before
+  }
+  assert.deepEqual([...files.keys()], ['match.json'])
+  assert.deepEqual(read('match', null), NEW)
+})
+
 test('a watch that cannot rename at all writes straight into the file', () => {
   globalThis.zosRename = 'off'
   assert.equal(write('match', OLD), true)

@@ -8,6 +8,9 @@ import { existsSync, readFileSync } from 'node:fs'
 import vm from 'node:vm'
 import { w, startMatch, tapTeam } from './helpers.mjs'
 import { newMatch, addPoint, pointLabels } from '../../utils/score.js'
+import { scoreMessage } from '../../utils/panel.js'
+import { MAX_NAME } from '../../utils/i18n.js'
+import { STRINGS as LOCALES } from '../../locales/index.js'
 
 const PANEL_JS = new URL('../../../Panel/app/src/main/assets/designs/panel.js', import.meta.url)
 const skip = existsSync(PANEL_JS) ? false : 'the tablet app is not next to this repository'
@@ -103,4 +106,55 @@ RULES.forEach((rules, n) => {
     assert.notEqual(s.winner, null, 'the match ends')
     assert.ok(balls >= 5, `${balls} balls checked`)
   })
+})
+
+test('tablet: the longest score message stays well within one GATT value (512 bytes)', () => {
+  // Two names of the longest length with letters that take 2 to 4 bytes, best of 3 with two
+  // tiebreak sets and a long deciding set without tiebreak, a star point hint, a change of ends.
+  const name = 'ÄÖÜßéñ🎾x'
+  assert.equal([...name].length, MAX_NAME)
+  const s = {
+    ...newMatch({ mode: 'star', bestOf: 3, games: 6, decider: 'noTb' }),
+    sets: [
+      { g: [7, 6], tb: [27, 25] },
+      { g: [6, 7], tb: [25, 27] },
+    ],
+    games: [27, 26],
+    winner: null,
+    startedAt: 1761951130000,
+  }
+  s.cfg = { ...s.cfg, names: [name, name], colors: [7, 6] }
+  const text = scoreMessage(s, {
+    e: 'switch',
+    w: null,
+    key: 'abcdefgh',
+    now: s.startedAt + 6 * 3600 * 1000,
+    labels: ['AD', '40'],
+    server: 1,
+    hint: { k: 'deuceN', n: 3 },
+    sw: true,
+  })
+  const bytes = Buffer.byteLength(text, 'utf8')
+  assert.ok(bytes < 400, `${bytes} bytes (about 300)`)
+  assert.ok(JSON.parse(text).id > 0 && JSON.parse(text).t > 0, 'with a real id and time')
+})
+
+test('tablet: the padel words of the tablet are the ones of the watch, in every language', { skip }, () => {
+  const page = tablet()
+  const TEXTS = vm.runInContext('TEXTS', page)
+  const pairs = {
+    deuce: 'deuce',
+    golden: 'golden',
+    star: 'star',
+    tb: 'tiebreak',
+    mtb: 'matchTiebreak',
+    switch: 'switchSides',
+  }
+  for (const lang of ['de', 'en', 'es', 'it', 'fr']) {
+    const watch = LOCALES[lang]
+    for (const [panelKey, watchKey] of Object.entries(pairs)) {
+      assert.equal(TEXTS[lang][panelKey], watch[watchKey], `${lang}: ${panelKey}`)
+    }
+    assert.equal(TEXTS[lang].matchBall, watch.matchBall.replace(' {name}', ''), `${lang}: matchBall`)
+  }
 })
