@@ -108,10 +108,6 @@ Every option on the watch, with its values and the padel rules behind it: **[Opt
   <img src="docs/images/panel/banner.png" alt="Padel Punto Panel: the score from the watch, big on a tablet at the court" width="720">
 </p>
 
-> [!NOTE]
-> **Coming soon.** The tablet scoreboard arrives with Padel Punto 2.0 and the app Padel Punto Panel.
-> Both are being tested at the court right now and are not available yet.
-
 Put an Android tablet or phone at the court and everyone sees the score: the free app **Padel Punto Panel**
 shows it big, live from your watch over Bluetooth, in two designs. You keep counting on the watch
 as always; if Panel is gone, nothing changes.
@@ -123,6 +119,8 @@ as always; if Panel is gone, nothing changes.
 - **Private:** only your paired Panel gets the score, nothing goes to the internet
   ([privacy policy](PRIVACY.md))
 - **Needs** Padel Punto 2.0 or newer and an Android tablet or phone (Android 8+)
+- **Get it:** the APK is in the **[Panel releases](https://github.com/PadelPunto/app-android/releases/latest)**;
+  all features and the code at [PadelPunto/app-android](https://github.com/PadelPunto/app-android)
 
 ## ⌚ Get it on your watch
 
