@@ -8,7 +8,7 @@ import { Watch } from '../test/mock/watch.mjs'
 const FRAME_MS = 40 // page/serve.js FRAME_MS
 const w = new Watch()
 w.zos.language = 2 // English
-Math.random = () => 0.1 // the racket picks the own team ("US")
+Math.random = () => 0.1 // the racket picks the first team ("GREEN")
 w.launch()
 w.press('New match')
 
@@ -22,7 +22,7 @@ w.press('Random')
 const spin = w.button('Spin')
 snap(800, [spin.props.x + spin.props.w / 2, spin.props.y + spin.props.h / 2])
 w.press('Spin')
-while (w.url === 'page/serve' && !w.has('Serve: US')) {
+while (w.url === 'page/serve' && !w.has('Serve: GREEN')) {
   w.tick(FRAME_MS)
   snap(FRAME_MS)
 }

@@ -252,7 +252,7 @@ Page(
       this.askParts = [...this.askFill, this.leftBtn, this.endBtn]
       for (const b of this.askParts) b.setProperty(hmUI.prop.VISIBLE, false)
 
-      // Won set: a banner in the winner's color over both cards ("SATZ · WIR · 6:4"), so the set
+      // Won set: a banner in the winner's color over both cards ("SATZ · GRÜN · 6:4"), so the set
       // stands out without relying on the vibration. The buttons below stay free. Built last, so
       // it lies on top.
       const bannerBg = rect({ x: px(12), y: px(54), w: px(366), h: px(336), radius: px(28), color: C.card })

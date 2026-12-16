@@ -134,12 +134,11 @@ Page(
       if (this.stopClock) this.stopClock()
     },
 
-    // A custom team name as typed, otherwise the default in sentence case ("Wir", "Us", "Nosotros");
-    // in a training the color ("Grün").
+    // A custom team name as typed, otherwise the team color in sentence case ("Grün", "Green");
+    // in a training always the color.
     winnerName(entry) {
-      if (isTraining(entry)) return colorName(entry, entry.winner)
-      const custom = entry.names && entry.names[entry.winner]
-      return custom || tr(entry.winner === 0 ? 'usName' : 'themName')
+      const custom = !isTraining(entry) && entry.names && entry.names[entry.winner]
+      return custom || colorName(entry, entry.winner)
     },
 
     // Four widgets per match: card, one line with date, mode and duration, the set scores, the result.

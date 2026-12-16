@@ -11,6 +11,7 @@ import { newMatch, addPoint, pointLabels } from '../../utils/score.js'
 import { scoreMessage } from '../../utils/panel.js'
 import { MAX_NAME } from '../../utils/i18n.js'
 import { STRINGS as LOCALES } from '../../locales/index.js'
+import { COLOR_KEYS } from '../../utils/config.js'
 
 const PANEL_JS = new URL('../../../Panel/app/src/main/assets/designs/panel.js', import.meta.url)
 const skip = existsSync(PANEL_JS) ? false : 'the tablet app is not next to this repository'
@@ -156,5 +157,14 @@ test('tablet: the padel words of the tablet are the ones of the watch, in every 
       assert.equal(TEXTS[lang][panelKey], watch[watchKey], `${lang}: ${panelKey}`)
     }
     assert.equal(TEXTS[lang].matchBall, watch.matchBall.replace(' {name}', ''), `${lang}: matchBall`)
+  }
+})
+
+test('tablet: a team without a name has the same name on the tablet as on the watch (its color)', { skip }, () => {
+  const page = tablet()
+  const NAMES = vm.runInContext('COLOR_NAMES', page)
+  for (const lang of ['de', 'en', 'es', 'it', 'fr']) {
+    const watch = COLOR_KEYS.map((k) => LOCALES[lang][k].toUpperCase())
+    assert.deepEqual([...NAMES[lang]], watch, lang) // copied: the array comes from another vm realm
   }
 })

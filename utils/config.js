@@ -11,7 +11,7 @@ import { read, write } from './files'
 // trainKind, trainTo, trainTotal, trainServe: the training last set up (page/training): "Bis Ziel"
 // ('race') to trainTo points, or Americano with trainTotal points in all and the serve changing
 // every trainServe points;
-// an empty team name means the translated default (WIR/DIE, US/THEM, ...); colors index into
+// an empty team name means the default: the team color (GRÜN/BLAU, GREEN/BLUE …); colors index into
 // TEAM_COLORS in theme.js.
 export const DEFAULT_CFG = {
   mode: 'adv',

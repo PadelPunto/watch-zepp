@@ -20,7 +20,7 @@ shows the score big on an Android tablet or phone at the court.
 
 Once paired, the button reads **Panel · 4711** (the code of your Panel) in lime, and a small board
 next to the time on the start screen shows that a Panel is paired. From then on every match
-connects by itself. On the pairing page you can pair again or **Forget** the Panel. Nothing is
+connects by itself. On the pairing page you can pair again or **Unpair** the Panel. Nothing is
 sent without a paired Panel (see the [privacy policy](../PRIVACY.md)).
 
 ## Rules
@@ -55,7 +55,7 @@ sent without a paired Panel (see the [privacy policy](../PRIVACY.md)).
 
 | Option | Values | Default |
 |---|---|---|
-| **Team 1 name** · **Team 2 name** | up to 8 characters, typed on the watch keyboard | US · THEM (in your language) |
+| **Team 1 name** · **Team 2 name** | up to 8 characters, typed on the watch keyboard | the team color: GREEN · BLUE (in your language) |
 | **Team 1 color** · **Team 2 color** | Green · Blue · Orange · Pink · Purple · Red · Turquoise · White | Green · Blue |
 
 - Team 1 is your team: it is always shown at the bottom of the match screen.

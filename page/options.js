@@ -126,6 +126,7 @@ Page(
     build() {
       fullScreen()
       this.cfg = loadCfg()
+      this.namePaint = []
       // An open match keeps its rules; changes to them count from the next match. A training
       // has no such rules, so it gets no hint.
       const saved = read('match', null)
@@ -316,11 +317,19 @@ Page(
           rings.forEach((r, j) => r.setProperty(hmUI.prop.VISIBLE, j === idx))
         } else {
           const custom = this.cfg.names[opt.team]
-          value.setProperty(hmUI.prop.TEXT, custom || tr('nameDefault', { name: defaultNames()[opt.team] }))
+          // The default can be long ("ARANCIONE (standard)"): it gets a little smaller then.
+          const fit = fitText(
+            custom || tr('nameDefault', { name: defaultNames(this.cfg)[opt.team] }),
+            px(260),
+            [25, 22, 20].map(px),
+          )
+          value.setProperty(hmUI.prop.MORE, { text: fit.text, text_size: fit.size })
           value.setProperty(hmUI.prop.COLOR, custom ? 0xffffff : C.muted)
         }
       }
 
+      // The default name is the team color: a new color redraws that team's name card too.
+      if (opt.kind === 'name') this.namePaint[opt.team] = paint
       const onHold = opt.kind === 'name' ? () => this.resetName(opt.team, paint) : undefined
       tappable(
         card,
@@ -348,6 +357,7 @@ Page(
             return
           }
           paint()
+          if (opt.kind === 'color') this.namePaint[opt.team]()
           this.saveSoon()
         },
         onHold,
@@ -371,7 +381,7 @@ Page(
       saveCfg(this.cfg)
     },
 
-    // Long press on a name card: back to the default name ("Wir", "Die" …); nothing if it is one.
+    // Long press on a name card: back to the default name (the team color); nothing if it is one.
     resetName(team, paint) {
       if (!this.cfg.names[team]) return
       const names = [...this.cfg.names]

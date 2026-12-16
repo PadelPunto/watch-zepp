@@ -57,9 +57,10 @@ test('team colors reach the match and the history', () => {
   w.press(T.done)
   startMatch()
   assert.equal(team(0).name.w.props.color, 0xffa24c)
+  assert.equal(team(0).name.w.props.text, 'ORANGE') // the default name follows the color
   games(0, 12)
   w.tapAt(...BAR.end).tapAt(...ROUND.history)
-  assert.equal(w.find('Sieg Wir').props.color, 0xffa24c)
+  assert.equal(w.find('Sieg Orange').props.color, 0xffa24c)
 })
 
 test('a tapped option shows at once and is saved a moment later; leaving saves at once', () => {
@@ -185,10 +186,23 @@ test('a match saved before "Spiele pro Satz" existed still plays 6-game sets', (
   assert.deepEqual(setTexts(0), [])
 })
 
+test('the default name is the team color and follows a new color at once', () => {
+  w.launch()
+  openOptions()
+  assert.ok(w.has('GRÜN (Standard)'))
+  assert.ok(w.has('BLAU (Standard)'))
+  option(T.optColor0) // orange (blue belongs to team 2)
+  assert.ok(w.has('ORANGE (Standard)'))
+  assert.equal(w.has('GRÜN (Standard)'), false)
+  w.press(T.optName0).type('Maria')
+  option(T.optColor0) // a typed name stays
+  assert.ok(w.has('Maria'))
+})
+
 test('team names via the keyboard: trimmed, at most 8 characters, empty = default', () => {
   w.launch()
   openOptions()
-  assert.ok(w.has('WIR (Standard)'))
+  assert.ok(w.has('GRÜN (Standard)'))
   w.press(T.optName0).type('  Maria  ')
   assert.ok(w.has('Maria'))
   w.press(T.optName1).type('Superlangername')
@@ -196,7 +210,7 @@ test('team names via the keyboard: trimmed, at most 8 characters, empty = defaul
   w.press(T.optName1).type(null) // cancel keeps the name
   assert.ok(w.has('Superlan'))
   w.press(T.optName0).type('')
-  assert.ok(w.has('WIR (Standard)'))
+  assert.ok(w.has('GRÜN (Standard)'))
   assert.deepEqual(saved('cfg').names, ['', 'Superlan'])
   w.press(T.done)
   w.press(T.newGame)
@@ -210,11 +224,11 @@ test('team names: a long press restores the default, a short tap still opens the
   w.press(T.optName0).type('Maria')
   w.press(T.optName1).type('Pepe')
   w.hold('Maria')
-  assert.ok(w.has('WIR (Standard)'))
+  assert.ok(w.has('GRÜN (Standard)'))
   assert.equal(w.zos.keyboard, null)
   assert.deepEqual(w.zos.toasts, [T.nameReset])
   assert.deepEqual(saved('cfg').names, ['', 'Pepe'])
-  w.hold('WIR (Standard)') // already the default: nothing happens
+  w.hold('GRÜN (Standard)') // already the default: nothing happens
   assert.deepEqual(w.zos.toasts, [T.nameReset])
   w.scrollOn('Pepe') // scrolling the page over the card keeps the name
   w.slide('Pepe')

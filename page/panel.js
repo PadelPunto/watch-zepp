@@ -1,6 +1,6 @@
 // Tablet (Padel Punto Panel): opened from the button at the top of the options. Without a paired
 // tablet it explains the pairing and offers "Koppeln"; while searching "Abbrechen"; with a paired
-// tablet it shows the code (as on the tablet) with "Neu koppeln" and "Vergessen". Right after the
+// tablet it shows the code (as on the tablet) with "Neu koppeln" and "Entkoppeln". Right after the
 // pair message it shows the check number to compare with the tablet and waits until "Passt" is
 // tapped there (the tablet answers in its name); only then is the tablet kept. "Nein" on the watch,
 // "Nein" on the tablet or no answer: not paired (an earlier tablet stays).

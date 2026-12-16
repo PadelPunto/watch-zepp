@@ -256,3 +256,42 @@ for (const lang of ['de', 'en', 'es', 'it', 'fr']) {
     assert.deepEqual(tooWide, [])
   })
 }
+
+// The default team names are the colors in capitals, up to 9 letters (TURQUOISE, ARANCIONE): every
+// color on both sides must fit wherever a name shows (options, serve, match, banner, history).
+for (const lang of ['de', 'en', 'es', 'it', 'fr']) {
+  test(`${lang}: default names (the team colors) fit everywhere`, () => {
+    const L = STRINGS[lang]
+    const tooWide = []
+    const check = () => {
+      for (const x of w.visible()) {
+        const p = x.props
+        if (!['TEXT', 'BUTTON'].includes(x.type) || !p.text || p.text_style === 1) continue
+        const wide = getTextLayout(p.text, { text_size: p.text_size }).width
+        if (wide > p.w) tooWide.push(`${w.url} "${p.text}" ~${Math.round(wide)}/${p.w} px`)
+      }
+    }
+    for (let c = 0; c < 8; c++) {
+      if (w.running) w.closeApp()
+      w.files.clear()
+      w.files.set('cfg.json', JSON.stringify({ lang, mode: 'star', names: ['', ''], colors: [c, (c + 1) % 8] }))
+      w.launch()
+      w.tapAt(...ROUND.options)
+      check()
+      w.press(L.done).press(L.newGame)
+      check() // who serves first
+      w.tapAt(195, 300)
+      points(0, 3)
+      points(1, 3)
+      check()
+      games(c % 2, 6) // won set: the banner
+      check()
+      w.tick(6000)
+      games(c % 2, 6)
+      w.tapAt(...BAR.end) // won: files it at once
+      w.tick(3100).tapAt(...ROUND.history)
+      check()
+    }
+    assert.deepEqual(tooWide, [])
+  })
+}

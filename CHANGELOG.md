@@ -25,6 +25,9 @@ All changes to Padel Punto, newest version first.
 
 ### 🔧 Changed
 
+- **Team colors as default names:** Teams without a name of their own are now called by their
+  color, GREEN and BLUE instead of US and THEM, on the watch, in the history and on Panel alike.
+  Pick another color in the options and the name follows. Names you typed stay as they are.
 - **Undo and End as symbols:** Under the cards there is now a slim pill with ↺ (undo) and ■
   (end), the same signs the round watches will get. After ■, the pill grows wider and asks in
   words: “Leave” or “End?”, so a mistap ends nothing.

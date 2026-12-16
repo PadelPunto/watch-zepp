@@ -183,12 +183,12 @@ test('banner: every won set, for both teams, in the winner color with the score 
   assert.ok(banner().every((p) => p.visible === false))
   games(1, 6) // DIE 6:0
   assert.ok(banner().every((p) => p.visible !== false))
-  assert.deepEqual(bannerTexts(), [T.setWon, T.them, '6:0'])
+  assert.deepEqual(bannerTexts(), [T.setWon, T.blue.toUpperCase(), '6:0'])
   assert.equal(banner()[0].color, inst().colors[1].text)
   w.tick(3100)
   assert.equal(inst().bannerOn, false, 'gone after 3 s')
   games(0, 6) // WIR 6:0
-  assert.deepEqual(bannerTexts(), [T.setWon, T.us, '6:0'])
+  assert.deepEqual(bannerTexts(), [T.setWon, T.green.toUpperCase(), '6:0'])
   assert.equal(banner()[0].color, inst().colors[0].text)
 })
 
@@ -212,7 +212,7 @@ test('banner: a tap closes it without counting a point; the won match says SIEG'
   games(0, 5)
   points(0, 3)
   w.tapAt(60, CARD_Y[0] + 90) // 6:0 6:1
-  assert.deepEqual(bannerTexts(), [T.win, T.us, '6:1'])
+  assert.deepEqual(bannerTexts(), [T.win, T.green.toUpperCase(), '6:1'])
   w.tapAt(...BAR.undo)
   assert.equal(inst().bannerOn, false, 'undo closes it')
 })
@@ -274,7 +274,7 @@ for (const [random, server, angle] of [
     assert.equal(w.url, 'page/serve')
     run(1500)
     assert.equal(racket.props.angle, angle)
-    assert.ok(w.has(T.serveFor.replace('{name}', server === 0 ? T.us : T.them)))
+    assert.ok(w.has(T.serveFor.replace('{name}', server === 0 ? T.green.toUpperCase() : T.blue.toUpperCase())))
     run(1500)
     assert.equal(w.url, 'page/match')
     assert.equal(inst().state.server, server)

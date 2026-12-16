@@ -109,7 +109,7 @@ test('the back key on the start screen closes the app', () => {
 test('"Wer schlägt auf?" shows both teams the match way round; "Abbrechen" goes back', () => {
   w.launch().press(T.newGame)
   assert.equal(w.url, 'page/serve')
-  assert.deepEqual(w.texts(), ['18:00', T.whoServes, T.them, T.us, T.cancel, T.random])
+  assert.deepEqual(w.texts(), ['18:00', T.whoServes, T.blue.toUpperCase(), T.green.toUpperCase(), T.cancel, T.random])
   w.press(T.cancel)
   assert.equal(w.url, 'page/start')
   assert.equal(w.files.has('match.json'), false)

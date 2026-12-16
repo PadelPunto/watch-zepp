@@ -48,9 +48,10 @@ export function langLabel(v) {
 
 export const MAX_NAME = 8
 
-// The translated default names (WIR/DIE, US/THEM, NOS/ELLOS, NOI/LORO, NOUS/EUX).
-export function defaultNames() {
-  return [tr('us'), tr('them')]
+// The default names: the team colors in capitals (GRÜN/BLAU, GREEN/BLUE …), as the teams are
+// shown. The Panel shows the same when a name is empty (the message carries the colors in "c").
+export function defaultNames(cfg) {
+  return [0, 1].map((t) => colorName(cfg, t).toUpperCase())
 }
 
 // The name of team t's color ("Grün"); older log entries have no colors.
@@ -59,12 +60,12 @@ export function colorName(cfg, t) {
   return tr(COLOR_KEYS[colors[t]] || COLOR_KEYS[t])
 }
 
-// Team names for a match config or log entry: the custom name, or the default. In a training
-// the teams are called by their color (GRÜN, BLAU), whatever names are set.
+// Team names for a match config or log entry: the custom name, or the default (the color). In a
+// training the teams are always called by their color (GRÜN, BLAU), whatever names are set.
 export function teamNames(cfg) {
-  if (isTraining(cfg)) return [0, 1].map((t) => colorName(cfg, t).toUpperCase())
+  if (isTraining(cfg)) return defaultNames(cfg)
   const custom = (cfg && cfg.names) || ['', '']
-  return defaultNames().map((d, t) => custom[t] || d)
+  return defaultNames(cfg).map((d, t) => custom[t] || d)
 }
 
 // Text shown at 40:40 or in a tiebreak, from deuceInfo() in score.js.

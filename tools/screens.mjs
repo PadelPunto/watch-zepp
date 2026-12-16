@@ -9,7 +9,7 @@ import { Watch } from '../test/mock/watch.mjs'
 const FRAME_MS = 40 // page/serve.js FRAME_MS
 const w = new Watch()
 w.zos.language = 2 // English
-Math.random = () => 0.1 // the racket picks the own team ("US")
+Math.random = () => 0.1 // the racket picks the first team ("GREEN")
 const snap = () => JSON.parse(JSON.stringify(w.visible().map(({ type, props }) => ({ type, props }))))
 // n points for team t; the banner after a won set is tapped away first, between the cards.
 const tap = (t, n) => {
@@ -31,7 +31,7 @@ w.press('Done')
 
 // The racket has stopped and points at the own team.
 w.press('New match').press('Random').press('Spin')
-while (!w.has('Serve: US')) w.tick(FRAME_MS)
+while (!w.has('Serve: GREEN')) w.tick(FRAME_MS)
 screens.serve = snap()
 
 // Second set: the own team won the first 6:4 and leads 2:1, change of ends, 30:15.
