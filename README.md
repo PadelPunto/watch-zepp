@@ -159,5 +159,5 @@ Every rule is checked against **28,800 simulated matches**, and the whole app ru
 ---
 
 <p align="center">
-  <sub>Made with 🎾 for padel players by Toni &amp; Claude AI · Code: <a href="LICENSE">GPL-3.0</a> © 2026 Toni · Voices: see <a href="CREDITS.md">credits</a></sub>
+  <sub>Made with 🎾 for padel players by PP-Team · Code: <a href="LICENSE">GPL-3.0</a> © 2026 Toni · Voices: see <a href="CREDITS.md">credits</a></sub>
 </p>

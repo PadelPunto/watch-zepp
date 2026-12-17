@@ -91,6 +91,7 @@ test('info: "Über Padel Punto" at the end of the options, a card with the versi
   assert.ok(w.has('padel.punto.app@gmail.com'))
   assert.ok(w.has('Open source · free'))
   assert.equal(w.has('Toni & Claude AI'), false)
+  assert.equal(w.has('PP-Team'), false)
   w.press(T.back)
   assert.equal(w.url, 'page/options')
   w.press(versionLabel()).swipe('right')
