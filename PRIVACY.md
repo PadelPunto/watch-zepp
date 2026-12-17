@@ -53,5 +53,5 @@ history is in the [GitHub repository](https://github.com/PadelPunto/watch-zepp/c
 
 ## Contact
 
-Questions? Write to <padelpunto@mailbox.org> or open an issue at
+Questions? Write to <padel.punto.app@gmail.com> or open an issue at
 <https://github.com/PadelPunto/watch-zepp/issues>.
