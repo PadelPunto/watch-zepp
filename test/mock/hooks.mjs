@@ -3,7 +3,7 @@
 // or "/index.js" for a folder.
 import { existsSync } from 'node:fs'
 
-export async function resolve(specifier, context, next) {
+export function resolve(specifier, context, next) {
   if (specifier === '@zos/fs') return { url: new URL('./fs.mjs', import.meta.url).href, shortCircuit: true }
   if (specifier.startsWith('@zos/')) return { url: new URL('./zos.mjs', import.meta.url).href, shortCircuit: true }
   if (specifier.startsWith('.') && !/\.m?js$/.test(specifier)) {

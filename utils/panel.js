@@ -136,15 +136,43 @@ function connect(me) {
       if (run !== me) return
       if (r.connected === 0) {
         me.connectId = r.connect_id
-        buildProfile(me)
+        pairProfile(me)
       } else me.finish({ ok: false, why: 'failed' })
     }),
   )
 }
 
-// Profile layout as in silver-zepp/zeppos-easy-ble and the BLE test (the typings leave out uuid,
-// size, len2 and desc); permission 32 allows everything. The callbacks get one object each.
+// Asks the watch for the score characteristic of the connected tablet, for pairing and for a match
+// alike; the answer comes to mstOnPrepare. Layout as in silver-zepp/zeppos-easy-ble and the BLE test
+// (the typings leave out uuid, size, len2 and desc); permission 32 allows everything.
 function buildProfile(me) {
+  return ble.mstBuildProfile({
+    pair: false,
+    id: me.connectId,
+    profile: PROFILE,
+    dev: me.dev,
+    len: 1,
+    list: [
+      {
+        uuid: true,
+        size: 1,
+        len: 1,
+        list: [
+          {
+            uuid: SERVICE,
+            permission: 0,
+            len1: 1,
+            len2: 1,
+            list: [{ uuid: SCORE, permission: 32, desc: 0, len: 0 }],
+          },
+        ],
+      },
+    ],
+  })
+}
+
+// The callbacks get one object each.
+function pairProfile(me) {
   ble.mstOnPrepare(
     safe('panelPrepare', (r) => {
       if (run !== me) return
@@ -165,30 +193,7 @@ function buildProfile(me) {
   )
   setTimeout(() => {
     if (run !== me) return
-    const ok = ble.mstBuildProfile({
-      pair: false,
-      id: me.connectId,
-      profile: PROFILE,
-      dev: me.dev,
-      len: 1,
-      list: [
-        {
-          uuid: true,
-          size: 1,
-          len: 1,
-          list: [
-            {
-              uuid: SERVICE,
-              permission: 0,
-              len1: 1,
-              len2: 1,
-              list: [{ uuid: SCORE, permission: 32, desc: 0, len: 0 }],
-            },
-          ],
-        },
-      ],
-    })
-    if (!ok) me.finish({ ok: false, why: 'failed' })
+    if (!buildProfile(me)) me.finish({ ok: false, why: 'failed' })
   }, 50)
 }
 
@@ -262,7 +267,7 @@ function stop() {
 // for only once a minute, so the watch doesn't scan through the whole match (battery).
 export const RETRY_MS = [2000, 5000, 10000, 15000, 30000, 60000]
 // A write the watch never confirms doesn't block the next message for longer than this.
-const WRITE_MS = 3000
+export const WRITE_MS = 3000
 // Ending or leaving a match waits at most this long for its last message to be written.
 export const END_MS = 1500
 
@@ -286,6 +291,8 @@ export function panelLink({ onState, sync }) {
     profile: null,
     ready: false,
     writing: false,
+    late: 0, // writes given up after WRITE_MS whose confirmation may still come
+    skipped: false, // a confirmation during this write was taken for an earlier one
     latest: null,
     timer: null,
     writeTimer: null,
@@ -349,6 +356,7 @@ function linkClose(me) {
   me.gen++
   me.ready = false
   me.writing = false
+  me.late = 0
   try {
     ble.mstStopScan()
     if (me.profile !== null) ble.mstDestroyProfileInstance(me.profile)
@@ -394,35 +402,18 @@ function linkProfile(me, gen) {
       if (link !== me || gen !== me.gen) return
       if (r && r.status !== 0) return linkWriteFailed(me)
       me.tries = 0 // only a confirmed write ends the longer pauses between searches
+      // Confirmations come in order: this one belongs to an earlier write that was given up.
+      if (me.late > 0) {
+        me.late--
+        me.skipped = true
+        return
+      }
       linkWritten(me)
     }),
   )
   setTimeout(() => {
     if (link !== me || gen !== me.gen) return
-    const ok = ble.mstBuildProfile({
-      pair: false,
-      id: me.connectId,
-      profile: PROFILE,
-      dev: me.dev,
-      len: 1,
-      list: [
-        {
-          uuid: true,
-          size: 1,
-          len: 1,
-          list: [
-            {
-              uuid: SERVICE,
-              permission: 0,
-              len1: 1,
-              len2: 1,
-              list: [{ uuid: SCORE, permission: 32, desc: 0, len: 0 }],
-            },
-          ],
-        },
-      ],
-    })
-    if (!ok) linkRetry(me)
+    if (!buildProfile(me)) linkRetry(me)
   }, 50)
 }
 
@@ -437,10 +428,19 @@ function linkWrite(me, text) {
   if (msg === null) return
   me.latest = null
   me.writing = true
+  me.skipped = false
   const data = utf8(msg)
   ble.mstWriteCharacteristic(me.profile, SCORE, data, data.byteLength)
   clearTimeout(me.writeTimer)
-  me.writeTimer = setTimeout(() => linkWritten(me), WRITE_MS)
+  me.writeTimer = setTimeout(() => linkUnconfirmed(me), WRITE_MS)
+}
+
+// No confirmation in time: the next message goes anyway. If one came but was taken for an earlier
+// write, that earlier one was lost after all, and counting starts again (else every write from
+// here on would wait the full WRITE_MS).
+function linkUnconfirmed(me) {
+  me.late = me.skipped ? 0 : me.late + 1
+  linkWritten(me)
 }
 
 function linkWritten(me) {

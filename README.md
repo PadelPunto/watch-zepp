@@ -106,7 +106,7 @@ Every option on the watch, with its values and the padel rules behind it: **[Opt
 ## 📺 Tablet scoreboard
 
 <p align="center">
-  <img src="docs/images/panel/banner.png" alt="Padel Punto Panel: the score from the watch, big on a tablet at the court" width="720">
+  <img src="https://raw.githubusercontent.com/PadelPunto/app-android/main/docs/images/banner.png" alt="Padel Punto Panel: the score from the watch, big on a tablet at the court" width="720">
 </p>
 
 Put an Android tablet or phone at the court and everyone sees the score: the free app **Padel Punto Panel**

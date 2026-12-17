@@ -12,6 +12,7 @@ import {
   RESCAN_MS,
   SCAN_RETRY_MS,
   SCAN_TRIES,
+  WRITE_MS,
 } from '../../utils/panel.js'
 
 // The small board right of the time on the start screen (only with a paired tablet).
@@ -568,4 +569,48 @@ test('match: while the last message is on its way, taps no longer count', () => 
   settle(3000)
   assert.equal(w.url, 'page/start')
   assert.equal(saved('match').moves.length, 3, 'left as it was')
+})
+
+// A connected match whose tablet confirms nothing by itself: each confirmation is given by hand.
+function unconfirmedMatch() {
+  w.files.set('panel.json', JSON.stringify({ code: '4711', key: 'abcd1234' }))
+  w.launch()
+  startMatch()
+  w.zos.ble.advertise('PPP-4711')
+  settle()
+  w.zos.ble.fail = 'silent'
+  return w.zos.ble.writes
+}
+
+test('panel: a late confirmation counts for its own message, not for the next one', () => {
+  const writes = unconfirmedMatch()
+  points(0, 1) // A, never confirmed in time
+  settle(WRITE_MS + 100)
+  points(0, 1) // B goes out, A is given up
+  const sent = writes.length
+  points(0, 1) // C waits for B
+  assert.equal(writes.length, sent, 'C waits')
+  w.zos.ble.confirm() // for A, late
+  settle()
+  assert.equal(writes.length, sent, 'C still waits: the confirmation was for A')
+  w.zos.ble.confirm() // for B
+  settle()
+  assert.equal(writes.length, sent + 1, 'now C goes out')
+  assert.deepEqual(JSON.parse(writes.at(-1)).p, ['40', '0'])
+})
+
+test('panel: a confirmation that never comes slows down one message, not the rest', () => {
+  const writes = unconfirmedMatch()
+  points(0, 1) // A: its confirmation is lost
+  settle(WRITE_MS + 100)
+  points(0, 1) // B
+  w.zos.ble.confirm() // for B, taken for A
+  settle(WRITE_MS + 100) // B is given up, counting starts again
+  const sent = writes.length
+  points(0, 1) // C
+  assert.equal(writes.length, sent + 1)
+  points(1, 1) // D waits for C
+  w.zos.ble.confirm()
+  settle()
+  assert.equal(writes.length, sent + 2, 'D goes out right after C is confirmed')
 })

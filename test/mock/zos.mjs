@@ -300,6 +300,9 @@ export function mstBuildProfile() {
 }
 export function mstWriteCharacteristic(profile, uuid, data, len) {
   zos.ble.writes.push(new TextDecoder().decode(new Uint8Array(data, 0, len)))
+  // zos.ble.fail = 'silent': nothing is confirmed until zos.ble.confirm() plays one confirmation.
+  zos.ble.confirm = () => bleCb.write && bleCb.write({ status: 0 })
+  if (zos.ble.fail === 'silent') return
   later(() => bleCb.write && bleCb.write({ status: zos.ble.fail === 'write' ? 1 : 0 }))
 }
 export const mstDestroyProfileInstance = () => true
