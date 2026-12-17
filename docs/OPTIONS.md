@@ -95,7 +95,7 @@ sent without a paired Panel (see the [privacy policy](../PRIVACY.md)).
 ## About Padel Punto
 
 The card with the version opens the info page: version, contact address
-([padelpunto@mailbox.org](mailto:padelpunto@mailbox.org)) and “Open source · free”.
+([padel.punto.app@gmail.com](mailto:padel.punto.app@gmail.com)) and “Open source · free”.
 
 **Diagnostics:** tap the logo on the info page 5 times quickly. The page shows the watch model,
 the screen, the saved files and the error log, which helps with bug reports.

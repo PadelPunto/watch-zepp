@@ -11,7 +11,7 @@ import { tr, APP_NAME } from '../utils/i18n'
 import { safePage } from '../utils/errors'
 
 // The project's address for bug reports and questions (also in the store listing and on GitHub).
-const CONTACT = 'padelpunto@mailbox.org'
+const CONTACT = 'padel.punto.app@gmail.com'
 // The same in every language, like the app name.
 const OPEN_SOURCE = 'Open source · free'
 const DIAG_TAPS = 5
