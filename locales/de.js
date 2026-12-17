@@ -44,8 +44,6 @@ export default {
   screenAuto: 'Wie die Uhr',
   langAuto: 'Wie die Uhr',
   done: 'Fertig',
-  undo: 'Rückgängig',
-  end: 'Ende',
   endConfirm: 'Beenden?',
   leave: 'Verlassen',
   games: 'SPIELE',

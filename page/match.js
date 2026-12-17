@@ -389,6 +389,7 @@ Page(
     // a won set vibrates once long (and shows the banner), the won match three times long.
     // The games tile of the team that won a game lights up for a moment.
     point(t) {
+      if (this.leaving) return
       if (this.bannerOn) return this.hideBanner(true)
       if (Date.now() - this.bannerClosedAt < BANNER_TAP_MS) return
       if (this.state.winner !== null) return
@@ -482,8 +483,9 @@ Page(
       toast(tr('saveFailed'))
     },
 
-    // Left pill: "Rückgängig", or "Verlassen" while the end confirmation waits.
+    // Left half of the pill: undo, or "Verlassen" while the end confirmation waits.
     tapLeft() {
+      if (this.leaving) return
       buzz()
       if (!this.confirming) return this.undo()
       this.endConfirm.stop()
@@ -491,6 +493,7 @@ Page(
     },
 
     tapEnd() {
+      if (this.leaving) return
       buzz()
       this.endConfirm.tap()
     },
@@ -503,7 +506,8 @@ Page(
     },
 
     // Tells the tablet that the match was ended ('end') or left for later ('leave'), so its clock
-    // stops, then goes on (at once without a tablet).
+    // stops, then goes on (at once without a tablet). Until then the page takes no more taps
+    // (leaving): they would file the match twice or bring it back as an open one.
     endPanel(e, then) {
       if (this.leaving) return
       this.leaving = true

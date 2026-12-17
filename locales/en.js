@@ -44,8 +44,6 @@ export default {
   screenAuto: 'Like the watch',
   langAuto: 'Like the watch',
   done: 'Done',
-  undo: 'Undo',
-  end: 'End',
   endConfirm: 'End match?',
   leave: 'Leave',
   games: 'GAMES',

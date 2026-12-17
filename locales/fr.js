@@ -44,8 +44,6 @@ export default {
   screenAuto: 'Comme la montre',
   langAuto: 'Comme la montre',
   done: 'Terminé',
-  undo: 'Annuler',
-  end: 'Fin',
   endConfirm: 'Terminer ?',
   leave: 'Quitter',
   games: 'JEUX',

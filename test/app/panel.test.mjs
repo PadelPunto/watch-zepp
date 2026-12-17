@@ -2,7 +2,8 @@
 // forgetting it. Bluetooth is the master mock in test/mock/zos.mjs.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { BAR, ROUND, T, w, saved, startMatch, points, openTraining } from './helpers.mjs'
+import { BAR, CARD_Y, ROUND, T, w, saved, log, startMatch, points, games, openTraining } from './helpers.mjs'
+import { mstOffAllCb } from '../mock/zos.mjs'
 import {
   SCAN_MS,
   RETRY_MS,
@@ -526,4 +527,45 @@ test('match: no paired tablet or a training: no search and no board in the top b
   assert.equal(w.url, 'page/match')
   assert.equal(w.zos.ble.scanning, false)
   assert.equal(link(), undefined)
+})
+
+test('match: while the last message is on its way, taps no longer count', () => {
+  const tapPoint = () => w.tapAt(60, CARD_Y[0] + 90)
+  const start = () => {
+    w.files.set('panel.json', JSON.stringify({ code: '4711', key: 'abcd1234' }))
+    w.launch()
+    startMatch()
+    w.zos.ble.advertise('PPP-4711')
+    settle()
+  }
+  // The tablet never confirms, so the page stays for END_MS after the tap.
+  const silent = () => {
+    settle(4000)
+    mstOffAllCb()
+  }
+  start()
+  games(0, 12)
+  silent()
+  w.tapAt(...BAR.end)
+  assert.equal(w.url, 'page/match', 'still waiting for the tablet')
+  w.tapAt(...BAR.end) // a second tap on ■
+  w.tapAt(...BAR.undo)
+  tapPoint()
+  settle(3000)
+  assert.equal(w.url, 'page/start')
+  assert.equal(log().length, 1, 'filed once')
+  assert.equal(w.has(T.resume), false, 'not open again')
+
+  startMatch()
+  w.zos.ble.advertise('PPP-4711')
+  settle()
+  points(0, 3)
+  silent()
+  w.tapAt(...BAR.end)
+    .tick(400)
+    .press(T.leave)
+  tapPoint()
+  settle(3000)
+  assert.equal(w.url, 'page/start')
+  assert.equal(saved('match').moves.length, 3, 'left as it was')
 })

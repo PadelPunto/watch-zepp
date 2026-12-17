@@ -44,8 +44,6 @@ export default {
   screenAuto: 'Como el reloj',
   langAuto: 'Como el reloj',
   done: 'Listo',
-  undo: 'Deshacer',
-  end: 'Fin',
   endConfirm: '¿Terminar?',
   leave: 'Salir',
   games: 'JUEGOS',
