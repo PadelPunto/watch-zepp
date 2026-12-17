@@ -10,7 +10,7 @@ pair one (see below).
 ## What the app uses
 
 | Permission | What for | Where it goes |
-|---|---|---|
+| --- | --- | --- |
 | Heart rate (`data:user.hd.heart_rate`) | Shows your current heart rate at the top of the match screen. Can be switched off in the options (“Heart rate in match”). | Shown on the watch only. Not saved, not sent. |
 | Device info (`data:os.device.info`) | Shows the watch model and screen size on the hidden diagnosis page (for bug reports). | Shown on the watch only. Not saved, not sent. |
 | Alarms (`device:os.alarm`) | The court timer: a reminder before your court booking ends, even with the app closed. | Set on the watch only. |

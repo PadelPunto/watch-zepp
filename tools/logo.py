@@ -1,9 +1,14 @@
 # Draws the Padel Punto logo (racket + ball) at 4x and downsamples for smooth edges.
 # Usage: python3 tools/logo.py assets/default.s [preview.png]  (writes icon.png and img/: logo, logo_small,
 # racket, clock, clock_on, cone, history, gear, bar_undo and bar_stop with their _press images, and ball)
+#
+# (editor check: Pillow has no exact types)
+# pyright: standard, reportArgumentType=false, reportAttributeAccessIssue=false
+
 import math
 import os
 import sys
+
 from PIL import Image, ImageDraw
 
 # Outline of a diamond-shaped padel racket: round top, widest high up at

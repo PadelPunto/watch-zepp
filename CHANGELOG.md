@@ -36,7 +36,7 @@ All changes to Padel Punto, newest version first.
   court time is set, the clock lights up in lime. With an open match “Continue” comes above, the row stays in
   the same place.
 - **Info:** at the end of the options under “About Padel Punto”, a card with the version opens it
-  (the round “i” next to “Done” is gone). It shows the contact address padel.punto.app@gmail.com and
+  (the round “i” next to “Done” is gone). It shows the contact address <padel.punto.app@gmail.com> and
   “Open source · free” instead of the developer line.
 - **Options:** Score call and its volume are now one card, “Score call (English)”: Off, Low or
   High. The greyed-out volume card while the call is off is gone. Your setting is kept.

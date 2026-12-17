@@ -26,7 +26,7 @@ sent without a paired Panel (see the [privacy policy](../PRIVACY.md)).
 ## Rules
 
 | Option | Values | Default |
-|---|---|---|
+| --- | --- | --- |
 | **Scoring** | Advantage · Golden Point · Star Point | Advantage |
 | **Sets** | Best of 3 · 1 set | Best of 3 |
 | **Games per set** | 6 (normal) · 4 (short sets) | 6 |
@@ -54,7 +54,7 @@ sent without a paired Panel (see the [privacy policy](../PRIVACY.md)).
 ## Teams
 
 | Option | Values | Default |
-|---|---|---|
+| --- | --- | --- |
 | **Team 1 name** · **Team 2 name** | up to 8 characters, typed on the watch keyboard | the team color: GREEN · BLUE (in your language) |
 | **Team 1 color** · **Team 2 color** | Green · Blue · Orange · Pink · Purple · Red · Turquoise · White | Green · Blue |
 
@@ -65,7 +65,7 @@ sent without a paired Panel (see the [privacy policy](../PRIVACY.md)).
 ## In the match
 
 | Option | Values | Default |
-|---|---|---|
+| --- | --- | --- |
 | **Change-ends signal** | Vibrate twice · Show only | Vibrate twice |
 | **Breaks** | Off · On | Off |
 | **Display in match** | Always on · Like the watch | Always on |
@@ -80,7 +80,7 @@ sent without a paired Panel (see the [privacy policy](../PRIVACY.md)).
 ## General
 
 | Option | Values | Default |
-|---|---|---|
+| --- | --- | --- |
 | **Language** | Like the watch · Deutsch · English · Español · Italiano · Français | Like the watch |
 | **Score call (English)** | Off · Low · High | Off |
 | **Heart rate in match** | Show · Off (saves battery) | Show |

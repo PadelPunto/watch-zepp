@@ -6,7 +6,7 @@ at once, or you use Gadgetbridge, install it yourself. Every version is on the
 **[Releases page](https://github.com/PadelPunto/watch-zepp/releases)**, and there are two ways to get it onto your watch:
 
 | | You use | You need |
-|---|---|---|
+| --- | --- | --- |
 | **[A. Zepp app](#a-with-the-zepp-app)** | the official Zepp app on your phone | a computer (Windows, macOS or Linux) and a Zepp account |
 | **[B. Gadgetbridge](#b-with-gadgetbridge)** | [Gadgetbridge](https://gadgetbridge.org) instead of the Zepp app | an Android phone with Gadgetbridge already set up |
 
@@ -16,11 +16,11 @@ You install the app from your computer with the [Zeus CLI](https://docs.zepp.com
 
 **1. Install Node.js** (once)
 
-| System  | Command |
-|---------|---------|
+| System | Command |
+| --- | --- |
 | Windows | `winget install OpenJS.NodeJS.LTS` (then open a new terminal) |
-| macOS   | `brew install node` ([Homebrew](https://brew.sh)) |
-| Linux   | `sudo apt install nodejs npm` (Debian/Ubuntu) or your distro's package manager |
+| macOS | `brew install node` ([Homebrew](https://brew.sh)) |
+| Linux | `sudo apt install nodejs npm` (Debian/Ubuntu) or your distro's package manager |
 
 You can also download it from [nodejs.org](https://nodejs.org).
 

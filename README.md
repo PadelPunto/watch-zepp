@@ -134,7 +134,7 @@ search for “Padel Punto”. New versions reach the store after Zepp's review, 
 **Or install it yourself** from the **[Releases](https://github.com/PadelPunto/watch-zepp/releases/latest)**:
 
 | | 📱 With the Zepp app | 🤖 With Gadgetbridge |
-|---|---|---|
+| --- | --- | --- |
 | **For you if** | you use the Zepp app (iPhone or Android) | you already use [Gadgetbridge](https://gadgetbridge.org) on Android instead of the Zepp app |
 | **You need** | a computer with Node.js | nothing else |
 | **How** | run `zeus preview`, scan the QR code | open the `.zab` file from the release with Gadgetbridge |

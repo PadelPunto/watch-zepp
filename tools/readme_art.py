@@ -5,16 +5,22 @@
 # tools/serve_spin.mjs. Both in Roboto like the simulator's font (downloaded once into
 # ~/.cache/padelpunto). The bare screens go to docs/images/screenshots.
 # Usage: python3 tools/readme_art.py   (writes docs/images/banner.png and docs/images/watch/*.png)
+#
+# (editor check: Pillow has no exact types)
+# pyright: standard, reportArgumentType=false, reportAttributeAccessIssue=false
+
+import functools
 import json
 import math
 import os
 import subprocess
 import sys
 import urllib.request
+
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 sys.path.insert(0, os.path.dirname(__file__))
-from logo import logo  # noqa: E402
+from logo import logo
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 IMAGES = os.path.join(ROOT, 'docs', 'images')
@@ -178,15 +184,14 @@ def banner():
 
 # ---- drawing recorded widgets like the watch (only the kinds the recorded pages use) ----
 
-def roboto(size, cache={}):
+@functools.cache
+def roboto(size):
     if not os.path.exists(ROBOTO):
         os.makedirs(os.path.dirname(ROBOTO), exist_ok=True)
         urllib.request.urlretrieve(ROBOTO_URL, ROBOTO)
-    if size not in cache:
-        f = ImageFont.truetype(ROBOTO, size)
-        f.set_variation_by_axes([500, 100])  # weight, width
-        cache[size] = f
-    return cache[size]
+    f = ImageFont.truetype(ROBOTO, size)
+    f.set_variation_by_axes([500, 100])  # weight, width
+    return f
 
 rgb = lambda c: ((c >> 16) & 255, (c >> 8) & 255, c & 255)
 
@@ -236,12 +241,11 @@ def tap(img, x, y):
     return img
 
 # The start screen and the training, drawn from tools/screens.mjs (recorded once per run).
-def recorded(cache={}):
-    if not cache:
-        rec = subprocess.run(['node', '--import', './test/mock/setup.mjs', 'tools/screens.mjs'], cwd=ROOT,
-                             capture_output=True, text=True, check=True)
-        cache.update({n: draw_screen(w) for n, w in json.loads(rec.stdout).items()})
-    return cache
+@functools.cache
+def recorded():
+    rec = subprocess.run(['node', '--import', './test/mock/setup.mjs', 'tools/screens.mjs'], cwd=ROOT,
+                         capture_output=True, text=True, check=True)
+    return {n: draw_screen(w) for n, w in json.loads(rec.stdout).items()}
 
 # The racket spin as animation frames: the serve page, a tap on "Random", a tap on "Spin", the spin
 # and the result, then it starts over.

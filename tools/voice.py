@@ -17,6 +17,10 @@
 #   cd <voices dir> && ~/.cache/padelpunto/tts/bin/python -m piper.download_voices en_US-bryce-medium
 # (Kokoro and Whisper download their models themselves on first use.)
 # Usage: ~/.cache/padelpunto/tts/bin/python tools/voice.py <voices dir> assets/default.s [--only-sound]
+#
+# (editor check: the voice packages live in their own virtual environment)
+# pyright: standard, reportMissingImports=false
+
 import os
 import re
 import shutil
@@ -43,9 +47,11 @@ WORDS = {'p0': 'love', 'p15': 'fifteen', 'p30': 'thirty', 'p40': 'forty', 'all':
          # 'won' after the team color: "Green – wins"
          'won': 'wins', 'c_green': 'Green', 'c_blue': 'Blue', 'c_orange': 'Orange', 'c_pink': 'Pink',
          'c_purple': 'Purple', 'c_red': 'Red', 'c_cyan': 'Turquoise', 'c_white': 'White'}
-WORDS.update({f'n{i}': n for i, n in enumerate('zero one two three four five six seven eight nine ten eleven twelve '
-                                               'thirteen fourteen fifteen sixteen seventeen eighteen nineteen '
-                                               'twenty'.split())})
+NUMBERS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six',
+           'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
+           'thirteen', 'fourteen', 'fifteen', 'sixteen',
+           'seventeen', 'eighteen', 'nineteen', 'twenty']
+WORDS.update({f'n{i}': n for i, n in enumerate(NUMBERS)})
 
 # Cut the silence at both ends, then even out and raise the level without clipping.
 FILTER = ('silenceremove=start_periods=1:start_threshold=-45dB,areverse,'
