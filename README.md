@@ -10,6 +10,7 @@
 </p>
 
 <p align="center">
+  <a href="https://padelpunto.github.io"><b>Website</b></a> ·
   <a href="#-get-it-on-your-watch">Install</a> ·
   <a href="#-features">Features</a> ·
   <a href="#-tablet-scoreboard">Tablet</a> ·
@@ -139,6 +140,8 @@ search for “Padel Punto”. New versions reach the store after Zepp's review, 
 | **How** | run `zeus preview`, scan the QR code | open the `.zab` file from the release with Gadgetbridge |
 
 👉 **[Step-by-step guide](docs/INSTALL.md)** for both ways (Windows, macOS and Linux)
+
+🎾 **New to Padel Punto?** The **[first steps](https://padelpunto.github.io/help/first-steps.html)** on the website take you from the store to your first point.
 
 ## 🙋 Testers wanted
 
