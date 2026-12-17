@@ -5,8 +5,8 @@
     "appName": "Padel Punto",
     "appType": "app",
     "version": {
-      "code": 10,
-      "name": "1.8.0"
+      "code": 11,
+      "name": "2.0.0"
     },
     "icon": "icon.png",
     "vender": "PP-Team",

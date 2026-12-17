@@ -1,6 +1,6 @@
 # 🔒 Privacy Policy – Padel Punto
 
-Last updated: 2026-11-11
+Last updated: 2026-12-17
 
 Padel Punto is a padel score counter for Amazfit watches with Zepp OS. It is free, open source
 and made by a small hobby team. **Padel Punto does not collect or share any data.** The only
