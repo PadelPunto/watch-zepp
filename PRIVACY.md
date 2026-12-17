@@ -3,7 +3,7 @@
 Last updated: 2026-11-11
 
 Padel Punto is a padel score counter for Amazfit watches with Zepp OS. It is free, open source
-and made by one hobby developer. **Padel Punto does not collect or share any data.** The only
+and made by a small hobby team. **Padel Punto does not collect or share any data.** The only
 thing it ever sends is the score to your own tablet or phone running Padel Punto Panel, if you
 pair one (see below).
 
