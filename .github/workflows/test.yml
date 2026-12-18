@@ -1,0 +1,42 @@
+# Runs the tests on every push to main and on every pull request.
+# The tablet app (app-android) is checked out next to it, as on our computers, so the
+# watch-to-tablet tests run too.
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: Uhr
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: PadelPunto/app-android
+          path: Panel
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: Uhr/package-lock.json
+      - run: npm ci
+        working-directory: Uhr
+      - name: Formatting
+        run: npx prettier --check "**/*.{js,mjs}"
+        working-directory: Uhr
+      - name: Tests
+        run: npm test
+        working-directory: Uhr
+        env:
+          PP_NEED_PANEL: "1"
