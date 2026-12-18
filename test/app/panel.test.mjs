@@ -10,6 +10,7 @@ import {
   ANSWER_MS,
   ANSWER_GRACE_MS,
   RESCAN_MS,
+  CONNECT_MS,
   SCAN_RETRY_MS,
   SCAN_TRIES,
   WRITE_MS,
@@ -222,14 +223,17 @@ test('panel: no tablet in its pairing window, a failed connection or write: a me
   assert.equal(w.files.has('panel.json'), false)
   assert.ok(w.has(T.panelPair))
 
-  for (const fail of ['connect', 'write', 'scan']) {
+  for (const fail of ['connect', 'write', 'scan', 'profile', 'prepare', 'hang']) {
     w.zos.toasts.length = 0
     w.zos.ble.fail = fail
     pairWith('PPP-4711+')
+    if (fail === 'hang') settle(CONNECT_MS) // the tablet never answers the connect
     assert.ok(w.zos.toasts.includes(T.panelFailed), fail)
+    assert.ok(!w.has(T.panelCheck), `${fail}: no check number`)
     assert.equal(w.files.has('panel.json'), false, fail)
     assert.equal(w.zos.ble.connections, 0, fail)
   }
+  w.zos.ble.fail = null
 })
 
 test('panel: "Abbrechen", swipe and back key stop the search', () => {

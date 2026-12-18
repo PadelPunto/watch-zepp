@@ -94,3 +94,16 @@ test('Americano: a fixed number of points, the serve in turns of 4 (or 2), it ca
   assert.equal(setsText(lead), '[9:7]')
   assert.deepEqual(servers(newMatch(cfg({ total: 16, serveEvery: 2 }), 0), 'aaaaa'), [0, 1, 1, 0, 0])
 })
+
+test('the end of a training: one match-tiebreak set for the winner (none for a draw), no tiebreak left', () => {
+  const won = play(newMatch(cfg({ target: 11 }), 0), 'a'.repeat(11)).s
+  assert.deepEqual(won.sets, [{ g: [1, 0], tb: [11, 0], mtb: true }])
+  assert.equal(won.tb, false)
+  assert.equal(won.mtb, false)
+  const lost = play(newMatch(cfg({ target: 11 }), 0), 'b'.repeat(11)).s
+  assert.deepEqual(lost.sets[0].g, [0, 1])
+  const level = play(newMatch(cfg({ total: 4 }), 0), 'abab').s
+  assert.equal(level.winner, -1)
+  assert.deepEqual(level.sets, [{ g: [0, 0], tb: [2, 2], mtb: true }])
+  assert.equal(level.tb || level.mtb, false)
+})

@@ -1,7 +1,8 @@
 // The tablet app (Padel Punto Panel) works out game, set and match ball itself from the messages
 // of the watch. This plays whole matches on the simulated watch under every kind of rules and
 // checks what the tablet would show against the scoring of the watch (utils/score.js).
-// Needs the tablet app next to this repository (../Panel, repo app-android); skipped without it.
+// Needs the tablet app next to this repository (../Panel, repo app-android); skipped without it,
+// except in the release check (PP_NEED_PANEL=1), where a missing tablet app is an error.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
@@ -15,6 +16,10 @@ import { COLOR_KEYS } from '../../utils/config.js'
 
 const PANEL_JS = new URL('../../../Panel/app/src/main/assets/designs/panel.js', import.meta.url)
 const skip = existsSync(PANEL_JS) ? false : 'the tablet app is not next to this repository'
+
+test('tablet: the tablet app is there when a release needs it', () => {
+  if (skip && process.env.PP_NEED_PANEL === '1') assert.fail(`${skip} (../Panel): clone app-android next to it`)
+})
 
 // designs/panel.js as the tablet loads it, without a page (as test/load.mjs of the tablet app).
 function tablet() {

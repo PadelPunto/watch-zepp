@@ -8,6 +8,8 @@ import { readFileSync, readdirSync, statSync, existsSync, copyFileSync } from 'n
 import { join } from 'node:path'
 
 const ROOT = new URL('..', import.meta.url).pathname
+// The tests below (also those of the --zab build) must not skip the check against the tablet app.
+process.env.PP_NEED_PANEL = '1'
 const zab = process.argv.includes('--zab')
 const failed = []
 const notes = []

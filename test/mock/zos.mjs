@@ -46,7 +46,9 @@ export function resetZos() {
     disk: { total: 4e9, free: 3e9, app: 9e6, watchface: 2e7, music: 0, system: 9e8 },
     alarms: [], // @zos/alarm: { id, url, time (s), store }
     // @zos/ble master: the scan callback (a test calls zos.ble.advertise(name) to play an
-    // advertisement), the messages written, and what should fail ('scan', 'connect', 'write').
+    // advertisement), the messages written, and what should fail ('scan', 'connect', 'write';
+    // 'hang': a connect that never answers, 'profile': the profile cannot be built, 'prepare': it
+    // is built with an error).
     ble: { scanning: false, scanCb: null, writes: [], fail: null, connections: 0, advertise: null, drop: null },
     alarmFails: false,
     // @zos/media player: paths that load, what was played, or no player at all.
@@ -286,6 +288,7 @@ export function mstConnect(dev, cb) {
     cb({ connected: 2, connect_id: 1 })
   }
   later(() => {
+    if (b.fail === 'hang') return
     if (b.fail === 'connect') return cb({ connected: 1, connect_id: 0 })
     b.connections++
     cb({ connected: 0, connect_id: 1 })
@@ -295,7 +298,9 @@ export function mstConnect(dev, cb) {
 export const mstOnPrepare = (cb) => (bleCb.prepare = cb)
 export const mstOnCharaWriteComplete = (cb) => (bleCb.write = cb)
 export function mstBuildProfile() {
-  later(() => bleCb.prepare && bleCb.prepare({ status: 0, profile: 7 }))
+  if (zos.ble.fail === 'profile') return false
+  const status = zos.ble.fail === 'prepare' ? 1 : 0
+  later(() => bleCb.prepare && bleCb.prepare({ status, profile: 7 }))
   return true
 }
 export function mstWriteCharacteristic(profile, uuid, data, len) {
