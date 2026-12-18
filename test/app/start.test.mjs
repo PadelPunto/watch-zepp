@@ -15,17 +15,17 @@ test('first start: start screen without "Weiter", own clock, no system bar', () 
   assert.equal(w.zos.statusBar, false)
 })
 
-// Under "Neues Spiel" a row of four round buttons, the same with and without "Weiter".
+// Under "Neues Spiel" a row of five round buttons, the same with and without "Weiter".
 const roundRow = () =>
   w
     .visible()
     .filter((x) => x.type === 'BUTTON' && x.props.normal_src)
     .sort((a, b) => a.props.x - b.props.x)
-const ICONS = ['img/cone.png', 'img/clock.png', 'img/history.png', 'img/gear.png']
+const ICONS = ['img/cone.png', 'img/clock.png', 'img/history.png', 'img/panel.png', 'img/gear.png']
 const checkRow = () => {
   const row = roundRow()
   assert.deepEqual(
-    row.map((b) => b.props.normal_src.replace('clock_on', 'clock')),
+    row.map((b) => b.props.normal_src.replace('clock_on', 'clock').replace('panel_on', 'panel')),
     ICONS,
   )
   const big = w.button(T.newGame).props
@@ -34,17 +34,23 @@ const checkRow = () => {
     assert.ok(b.props.y >= big.y + big.h + px(10), 'under "Neues Spiel"')
     assert.ok(b.props.y + b.props.h <= px(410), 'clear of the rounded bottom')
   }
-  const mid = (row[0].props.x + row[3].props.x + row[3].props.w) / 2
+  const last = row.at(-1).props
+  assert.ok(row[0].props.x >= px(18) && last.x + last.w <= px(372), 'clear of the rounded corners')
+  for (let i = 1; i < row.length; i++) {
+    assert.ok(row[i].props.x >= row[i - 1].props.x + row[i - 1].props.w + px(10), 'apart enough to hit')
+  }
+  const mid = (row[0].props.x + last.x + last.w) / 2
   assert.ok(Math.abs(mid - px(195)) <= 1, 'centered')
 }
 
-test('round buttons under "Neues Spiel": training, court time, history, options', () => {
+test('round buttons under "Neues Spiel": training, court time, history, Panel, options', () => {
   w.launch()
   checkRow()
   for (const [btn, url] of [
     [ROUND.training, 'page/training'],
     [ROUND.court, 'page/court'],
     [ROUND.history, 'page/history'],
+    [ROUND.panel, 'page/panel'],
     [ROUND.options, 'page/options'],
   ]) {
     w.closeApp()

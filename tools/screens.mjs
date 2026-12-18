@@ -30,7 +30,7 @@ w.launch()
 screens.start = snap()
 
 // The options, as they open (the top of the page).
-w.tapAt(318, 372) // options, last of the round buttons
+w.tapAt(339, 372) // options, last of the round buttons
 screens.options = snap()
 w.press(T.done)
 
@@ -55,7 +55,7 @@ screens.match = snap()
 
 // Training to 21, own team (green) serves first: 20:17 is a match point for green.
 w.tapAt(245, 419).press(T.leave)
-w.tapAt(72, 372) // the cone, first of the round buttons
+w.tapAt(51, 372) // the cone, first of the round buttons
 w.press(T.go)
 w.tapAt(195, 300)
 tap(1, 6)

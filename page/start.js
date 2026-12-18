@@ -1,5 +1,6 @@
 // Start screen: time, logo and name, then "Weiter" for an open match, "Neues Spiel" and a row of
-// round buttons: training, court time, history and options. Info is reached from the options.
+// round buttons: training, court time, history, Panel (the tablet) and options. Info is reached
+// from the options.
 import * as hmUI from '@zos/ui'
 import { replace, push } from '@zos/router'
 import { px } from '@zos/utils'
@@ -10,11 +11,10 @@ import { tr, APP_NAME } from '../utils/i18n'
 import { safePage } from '../utils/errors'
 import { toast } from '../utils/toast'
 import { loadCourt } from '../utils/court'
-import { time, hourText } from '../utils/time'
 import { loadPanel } from '../utils/panel'
 
-// Left edges of the four round buttons, 22 apart and centered.
-const ROUND_X = [42, 124, 206, 288]
+// Left edges of the five round buttons, 12 apart and centered.
+const ROUND_X = [21, 93, 165, 237, 309]
 
 function bigProps(y, h, label, primary, onClick) {
   return {
@@ -53,39 +53,17 @@ Page(
         () => this.open,
       )
 
-      // With a paired tablet (Padel Punto Panel) a small grey board stands right of the time, the
-      // same as in the match's top bar; pairing itself is in the options.
-      const board = loadPanel().code
-        ? hmUI.createWidget(hmUI.widget.IMG, {
-            x: px(240),
-            y: px(13),
-            w: px(22),
-            h: px(16),
-            src: 'img/panel_link_off.png',
-          })
-        : null
-      const placeBoard = () => {
-        if (!board) return
-        const now = hourText(time.getHours(), time.getMinutes())
-        const tw = hmUI.getTextLayout(now, { text_size: px(24), text_width: px(366), wrapped: 0 }).width
-        const x = px(195) + Math.round(tw / 2) + px(8)
-        board.setProperty(hmUI.prop.MORE, { x, y: px(13), w: px(22), h: px(16), src: 'img/panel_link_off.png' })
-      }
-      this.stopClock = clock(
-        {
-          x: px(12),
-          y: px(6),
-          w: px(366),
-          h: px(30),
-          color: C.muted,
-          align_h: hmUI.align.CENTER_H,
-        },
-        placeBoard,
-      )
-      placeBoard()
+      this.stopClock = clock({
+        x: px(12),
+        y: px(6),
+        w: px(366),
+        h: px(30),
+        color: C.muted,
+        align_h: hmUI.align.CENTER_H,
+      })
 
-      // Logo and name, then "Weiter" for an open match, the big "Neues Spiel" and a row of four
-      // round buttons: training, court time, history, options. With an open match a smaller logo
+      // Logo and name, then "Weiter" for an open match, the big "Neues Spiel" and a row of five
+      // round buttons: training, court time, history, Panel, options. With an open match a smaller logo
       // (tools/logo.py) makes room for "Weiter".
       const L = this.open
         ? { top: 40, size: 108, src: 'img/logo_small.png', name: 36, h: 58, gap: 10 }
@@ -118,12 +96,15 @@ Page(
       this.newBtn = button(bigProps(y, L.h, tr('newGame'), !this.open, () => this.newConfirm.tap()))
       y += L.h + (this.open ? 14 : 22)
 
-      // The clock turns lime while a court time is set.
+      // The clock turns lime while a court time is set, the tablet board while a tablet (Padel
+      // Punto Panel) is paired.
       const courtSet = loadCourt().end !== null
+      const panelSet = !!loadPanel().code
       const ROUND = [
         ['cone', () => replace({ url: 'page/training' })],
         [courtSet ? 'clock_on' : 'clock', () => replace({ url: 'page/court' })],
         ['history', () => push({ url: 'page/history' })],
+        [panelSet ? 'panel_on' : 'panel', () => replace({ url: 'page/panel', params: { from: 'start' } })],
         ['gear', () => replace({ url: 'page/options' })],
       ]
       ROUND.forEach(([img, go], i) => {

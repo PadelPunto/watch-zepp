@@ -86,7 +86,13 @@ export function option(title, n = 1) {
 
 // The row of round buttons under "Neues Spiel" on the start screen (page/start.js), the same
 // height with and without "Weiter": training, court time, history, options.
-export const ROUND = { training: [72, 372], court: [154, 372], history: [236, 372], options: [318, 372] }
+export const ROUND = {
+  training: [51, 372],
+  court: [123, 372],
+  history: [195, 372],
+  panel: [267, 372],
+  options: [339, 372],
+}
 
 // A set court time: the clock in the row is lime.
 export const clockOn = () => w.visible().some((x) => x.type === 'BUTTON' && x.props.normal_src === 'img/clock_on.png')

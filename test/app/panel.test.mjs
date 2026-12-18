@@ -1,4 +1,4 @@
-// Tablet (Padel Punto Panel): the ball of the logo, pairing with a tablet in its pairing window,
+// Tablet (Padel Punto Panel): the Panel button on the start screen, pairing with a tablet in its pairing window,
 // forgetting it. Bluetooth is the master mock in test/mock/zos.mjs.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -16,8 +16,10 @@ import {
   WRITE_MS,
 } from '../../utils/panel.js'
 
-// The small board right of the time on the start screen (only with a paired tablet).
-const board = () => w.visible().find((x) => x.type === 'IMG' && x.props.src === 'img/panel_link_off.png')
+// The round Panel button on the start screen: its image, grey without a tablet, lime when paired.
+const startPanel = () =>
+  w.visible().find((x) => x.type === 'BUTTON' && /^img\/panel(_on)?\.png$/.test(x.props.normal_src || ''))?.props
+    .normal_src
 // The tablet button at the top of the options: "Panel koppeln", or "Panel · 4711" when paired.
 function openPanel() {
   if (w.url !== 'page/options') w.tapAt(...ROUND.options)
@@ -44,7 +46,12 @@ function pairWith(name, label = T.panelPair) {
 
 test('panel: "Panel koppeln" at the top of the options opens the tablet page with an explanation', () => {
   w.launch()
-  assert.equal(board(), undefined, 'no board on the start screen without a tablet')
+  assert.equal(startPanel(), 'img/panel.png', 'grey Panel button on the start screen without a tablet')
+  assert.equal(
+    w.visible().some((x) => x.type === 'IMG' && /panel_link/.test(x.props.src || '')),
+    false,
+    'no board next to the time',
+  )
   w.tapAt(...ROUND.options)
   const icon = w.visible().find((x) => x.type === 'IMG' && /panel_link/.test(x.props.src || ''))
   assert.equal(icon.props.src, 'img/panel_link_off.png', 'grey board in the button')
@@ -106,7 +113,7 @@ test('panel: pairs with the tablet in its pairing window, sends the pair message
     'lime board',
   )
   w.press(T.done)
-  assert.ok(board(), 'small board right of the time')
+  assert.equal(startPanel(), 'img/panel_on.png', 'lime Panel button on the start screen')
 })
 
 test('panel: "Nein" at the check number forgets the tablet again and keeps the watch key', () => {
@@ -276,7 +283,33 @@ test('panel: forget keeps the watch key, pairing again sends the same key', () =
   assert.deepEqual(saved('panel'), { code: '5555', key })
 })
 
-test('panel: the board next to the time also with an open match; a damaged file means not paired', () => {
+test('panel: the Panel button on the start screen opens the tablet page; back, swipe and key lead back to it', () => {
+  w.launch()
+  w.tapAt(...ROUND.panel)
+  assert.equal(w.url, 'page/panel')
+  assert.ok(w.has(T.panelHow))
+  w.press(T.back)
+  assert.equal(w.url, 'page/start', 'back to the start screen, not the options')
+  w.tapAt(...ROUND.panel).swipe('right')
+  assert.equal(w.url, 'page/start', 'swipe right')
+  w.tapAt(...ROUND.panel).key('back')
+  assert.equal(w.url, 'page/start', 'back key')
+  // Pairing rebuilds the page (check number, then the code): back still goes to the start screen.
+  w.tapAt(...ROUND.panel)
+  pairWith('PPP-4711+')
+  assert.deepEqual(saved('panel').code, '4711')
+  assert.ok(w.has('PPP-4711'))
+  w.press(T.back)
+  assert.equal(w.url, 'page/start')
+  assert.equal(startPanel(), 'img/panel_on.png')
+  // "Entkoppeln" also rebuilds it.
+  w.tapAt(...ROUND.panel).press(T.panelForget)
+  w.press(T.back)
+  assert.equal(w.url, 'page/start')
+  assert.equal(startPanel(), 'img/panel.png')
+})
+
+test('panel: the Panel button also with an open match; a damaged file means not paired', () => {
   w.launch()
   startMatch()
   points(0, 1)
@@ -285,14 +318,12 @@ test('panel: the board next to the time also with an open match; a damaged file 
   w.launch()
   if (w.url === 'page/match') w.tapAt(...BAR.end).press(T.leave)
   assert.ok(w.has(T.resume), 'open match')
-  assert.equal(board(), undefined)
+  assert.equal(startPanel(), 'img/panel.png')
   w.closeApp()
   w.files.set('panel.json', JSON.stringify({ code: '4711', key: 'abcd1234' }))
   w.launch()
   if (w.url === 'page/match') w.tapAt(...BAR.end).press(T.leave)
-  const b = board()
-  assert.ok(b)
-  assert.ok(b.props.x > 195 && b.props.x < 290, 'right of the centered time')
+  assert.equal(startPanel(), 'img/panel_on.png')
 })
 
 // ---- during a match ----

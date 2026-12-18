@@ -1,6 +1,7 @@
 # Draws the Padel Punto logo (racket + ball) at 4x and downsamples for smooth edges.
 # Usage: python3 tools/logo.py assets/default.s [preview.png]  (writes icon.png and img/: logo, logo_small,
-# racket, clock, clock_on, cone, history, gear, bar_undo and bar_stop with their _press images, and ball)
+# racket, clock, clock_on, cone, history, panel, panel_on, gear, bar_undo and bar_stop with their _press
+# images, and ball)
 #
 # (editor check: Pillow has no exact types)
 # pyright: standard, reportArgumentType=false, reportAttributeAccessIssue=false
@@ -143,6 +144,25 @@ def history_button(size, bg):
         d.rounded_rectangle([S * 0.40, y - w / 2, S * 0.71, y + w / 2], radius=w / 2, fill=fg)
     return img.resize((size, size), Image.LANCZOS)
 
+# The round Panel button on the start screen: the tablet board of the match's top bar
+# (img/panel_link_*.png), a frame with two score fields, with two short waves above it for "sends
+# to the tablet". Grey, in lime (C.ball) while a tablet is paired.
+def panel_button(size, bg, fg=(139, 147, 155, 255)):
+    S = size * 4
+    img = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse([0, 0, S - 1, S - 1], fill=bg)
+    c, lw = S / 2, max(2, round(S * 0.055))
+    cy, bw, bh = c + S * 0.05, S * 0.24, S * 0.16
+    d.rounded_rectangle([c - bw, cy - bh, c + bw, cy + bh], radius=S * 0.05, outline=fg, width=lw)
+    q = S * 0.065
+    for dx in (-S * 0.095, S * 0.095):
+        d.rounded_rectangle([c + dx - q, cy - q, c + dx + q, cy + q], radius=S * 0.015, fill=fg)
+    top = cy - bh - S * 0.03
+    for r in (S * 0.10, S * 0.17):
+        d.arc([c - r, top - r, c + r, top + r], start=225, end=315, fill=fg, width=round(lw * 0.8))
+    return img.resize((size, size), Image.LANCZOS)
+
 # The round options button on the start screen: a gear with eight teeth.
 def gear_button(size, bg):
     S = size * 4
@@ -206,8 +226,9 @@ if __name__ == '__main__':
     logo(110).save(f'{out}/img/logo_small.png')  # start screen with "Weiter"
     logo(248, bg=(21, 24, 27, 255)).save(f'{out}/icon.png')
     racket(200).save(f'{out}/img/racket.png')
-    # the four round buttons under "Neues Spiel" (theme.js C.pill, pressed C.tile)
-    for name, draw in (('cone', cone_button), ('clock', clock_button), ('history', history_button), ('gear', gear_button)):
+    # the five round buttons under "Neues Spiel" (theme.js C.pill, pressed C.tile)
+    for name, draw in (('cone', cone_button), ('clock', clock_button), ('history', history_button),
+                       ('panel', panel_button), ('gear', gear_button)):
         draw(60, (28, 31, 34, 255)).save(f'{out}/img/{name}.png')
         draw(60, (35, 39, 44, 255)).save(f'{out}/img/{name}_press.png')
     # the pill with undo and end under the match cards
@@ -217,6 +238,8 @@ if __name__ == '__main__':
     lime = (212, 245, 60, 255)
     clock_button(60, (28, 31, 34, 255), lime).save(f'{out}/img/clock_on.png')
     clock_button(60, (35, 39, 44, 255), lime).save(f'{out}/img/clock_on_press.png')
+    panel_button(60, (28, 31, 34, 255), lime).save(f'{out}/img/panel_on.png')
+    panel_button(60, (35, 39, 44, 255), lime).save(f'{out}/img/panel_on_press.png')
     ball(48).save(f'{out}/img/ball.png')
     if len(sys.argv) >= 3:
         # preview of both on black

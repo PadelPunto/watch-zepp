@@ -6,7 +6,14 @@ All changes to Padel Punto, newest version first.
 
 ## 2.0.1 · 2026-12-18
 
-> A steadier link to Padel Punto Panel.
+> A steadier link to Padel Punto Panel, and Panel one tap away on the start screen.
+
+### ✨ New
+
+- **Panel button on the start screen:** A fifth round button between history and options opens
+  the pairing with Padel Punto Panel at once; back leads to the start screen again. It turns lime
+  while a tablet is paired and replaces the small board next to the time. “Pair panel” at the top
+  of the options stays.
 
 ### 🐛 Fixed
 

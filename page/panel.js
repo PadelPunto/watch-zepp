@@ -1,10 +1,12 @@
-// Tablet (Padel Punto Panel): opened from the button at the top of the options. Without a paired
+// Tablet (Padel Punto Panel): opened from the Panel button on the start screen or the button at the
+// top of the options, and left back to where it was opened from. Without a paired
 // tablet it explains the pairing and offers "Koppeln"; while searching "Abbrechen"; with a paired
 // tablet it shows the code (as on the tablet) with "Neu koppeln" and "Entkoppeln". Right after the
 // pair message it shows the check number to compare with the tablet and waits until "Passt" is
 // tapped there (the tablet answers in its name); only then is the tablet kept. "Nein" on the watch,
 // "Nein" on the tablet or no answer: not paired (an earlier tablet stays).
-// Opened and left with replace() like the options (button, swipe right or back key).
+// Opened and left with replace() like the options (button, swipe right or back key); params.from
+// ('start') says where back goes, and every replace() of this page passes it on.
 import * as hmUI from '@zos/ui'
 import { replace } from '@zos/router'
 import { px } from '@zos/utils'
@@ -13,10 +15,6 @@ import { tr } from '../utils/i18n'
 import { safePage } from '../utils/errors'
 import { toast } from '../utils/toast'
 import { loadPanel, forgetPanel, pair, awaitAnswer, panelName } from '../utils/panel'
-
-function home() {
-  replace({ url: 'page/options' })
-}
 
 function bigButton(y, x, w, label, primary, onClick, color) {
   return button({
@@ -36,8 +34,9 @@ function bigButton(y, x, w, label, primary, onClick, color) {
 
 Page(
   safePage('panel', {
-    // params (JSON, from this page's own replace()): { n, code, key } = pair message sent to the
-    // tablet PPP-<code> with the watch key, show the check number n and wait for "Passt" there.
+    // params (JSON): { from } = 'start' when opened from the start screen (else the options);
+    // from this page's own replace() also { n, code, key } = pair message sent to the tablet
+    // PPP-<code> with the watch key, show the check number n and wait for "Passt" there.
     onInit(params) {
       let p = {}
       try {
@@ -45,6 +44,7 @@ Page(
       } catch (e) {
         p = {}
       }
+      this.from = p.from === 'start' ? 'start' : 'options'
       this.check = p.n || 0
       this.pending = typeof p.code === 'string' && /^\d{4}$/.test(p.code) ? p.code : null
       this.key = typeof p.key === 'string' && /^[0-9a-z]{8}$/.test(p.key) ? p.key : null
@@ -53,7 +53,7 @@ Page(
     build() {
       fullScreen()
       this.stopClock = header(tr('panel'))
-      this.offLeave = onLeave(() => home())
+      this.offLeave = onLeave(() => this.home())
       const { code } = loadPanel()
       const center = { x: px(24), w: px(342), align_h: hmUI.align.CENTER_H }
 
@@ -74,7 +74,7 @@ Page(
         this.stopWait = awaitAnswer(this.pending, this.check, this.key, (answer) => {
           this.stopWait = null
           toast(tr({ yes: 'panelPaired', no: 'panelRefused', none: 'panelNoAnswer', failed: 'panelFailed' }[answer]))
-          replace({ url: 'page/panel' })
+          this.reload()
         })
         return
       }
@@ -112,8 +112,8 @@ Page(
 
       if (code) {
         bigButton(316, 12, 179, tr('panelForget'), false, () => this.forget(), C.danger)
-        bigButton(316, 199, 179, tr('back'), false, () => home())
-      } else bigButton(326, 12, 366, tr('back'), false, () => home())
+        bigButton(316, 199, 179, tr('back'), false, () => this.home())
+      } else bigButton(326, 12, 366, tr('back'), false, () => this.home())
     },
 
     start() {
@@ -122,10 +122,7 @@ Page(
         this.stopPair = null
         if (!result.ok) toast(result.why === 'none' ? tr('panelNone') : tr('panelFailed'))
         // Built anew, so the page shows the new state (paired: the check number first).
-        replace({
-          url: 'page/panel',
-          params: result.ok ? { n: result.n, code: result.code, key: result.key } : undefined,
-        })
+        this.reload(result.ok ? { n: result.n, code: result.code, key: result.key } : {})
       })
     },
 
@@ -145,13 +142,23 @@ Page(
     refuse() {
       if (this.stopWait) this.stopWait()
       this.stopWait = null
-      replace({ url: 'page/panel' })
+      this.reload()
     },
 
     forget() {
       forgetPanel()
       toast(tr('panelForgot'))
-      replace({ url: 'page/panel' })
+      this.reload()
+    },
+
+    // Back to the page it was opened from.
+    home() {
+      replace({ url: this.from === 'start' ? 'page/start' : 'page/options' })
+    },
+
+    // This page built anew (with extra params), keeping where back goes.
+    reload(extra = {}) {
+      replace({ url: 'page/panel', params: { ...extra, from: this.from } })
     },
 
     onDestroy() {
