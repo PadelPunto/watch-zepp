@@ -159,7 +159,6 @@ export default {
   panel: 'Panel',
   panelHow: "In der Panel-App 'Uhr koppeln' tippen, dann hier koppeln.",
   panelPair: 'Koppeln',
-  panelButton: 'Panel koppeln',
   panelSearch: 'Suche Panel …',
   panelPairedWith: 'Gekoppelt mit',
   panelRepair: 'Neu koppeln',

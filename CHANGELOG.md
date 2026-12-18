@@ -12,8 +12,8 @@ All changes to Padel Punto, newest version first.
 
 - **Panel button on the start screen:** A round button right of the logo opens the pairing with
   Padel Punto Panel at once; back leads to the start screen again. It turns lime
-  while a tablet is paired and replaces the small board next to the time. “Pair panel” at the top
-  of the options stays.
+  while a tablet is paired and replaces the small board next to the time. “Pair panel” is no
+  longer at the top of the options: the Panel button is the one way in.
 
 ### 🐛 Fixed
 

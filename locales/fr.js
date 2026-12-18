@@ -159,7 +159,6 @@ export default {
   panel: 'Panel',
   panelHow: "Touchez 'Associer la montre' dans l'app Panel, puis associez ici.",
   panelPair: 'Associer',
-  panelButton: 'Associer le panel',
   panelSearch: 'Recherche du Panel …',
   panelPairedWith: 'Associée à',
   panelRepair: 'Associer à nouveau',

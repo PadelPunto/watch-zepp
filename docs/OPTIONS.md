@@ -8,23 +8,6 @@ screen.
 > Rule changes made while a match is open count from the **next** match. The options page says so
 > in a small line under the rules while a match is open.
 
-## Pair panel
-
-The grey button at the very top connects the watch to **Padel Punto Panel**, the free app that
-shows the score big on an Android tablet or phone at the court. The same page also opens from the
-round Panel button right of the logo on the start screen (the board with two waves), which
-turns lime while a tablet is paired.
-
-1. In Panel, tap **Pair watch**.
-2. On the watch, tap **Pair panel**, then **Pair**.
-3. Both show the same check number. If it matches, tap **Yes** in Panel. The watch then says
-   **Paired**.
-
-Once paired, the button reads **Panel · 4711** (the code of your Panel) in lime, and a small board
-next to the time on the start screen shows that a Panel is paired. From then on every match
-connects by itself. On the pairing page you can pair again or **Unpair** the Panel. Nothing is
-sent without a paired Panel (see the [privacy policy](../PRIVACY.md)).
-
 ## Rules
 
 | Option | Values | Default |

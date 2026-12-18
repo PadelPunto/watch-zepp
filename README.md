@@ -113,8 +113,8 @@ Put an Android tablet or phone at the court and everyone sees the score: the fre
 shows it big, live from your watch over Bluetooth, in two designs. You keep counting on the watch
 as always; if Panel is gone, nothing changes.
 
-- **Pair once:** tap “Pair watch” in Panel (it speaks the same five languages), then “Pair
-  panel” at the top of the watch's options – both show the same check number
+- **Pair once:** tap “Pair watch” in Panel (it speaks the same five languages), then on the watch
+  the round Panel button right of the logo and “Pair” – both show the same check number
 - **Then it just works:** at every match the watch connects by itself; points, games, sets,
   serve, team names and changes of ends arrive at once
 - **Private:** only your paired Panel gets the score, nothing goes to the internet

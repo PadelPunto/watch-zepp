@@ -159,7 +159,6 @@ export default {
   panel: 'Panel',
   panelHow: "Toca 'Vincular reloj' en la app Panel y vincula aquí.",
   panelPair: 'Vincular',
-  panelButton: 'Vincular panel',
   panelSearch: 'Buscando Panel …',
   panelPairedWith: 'Vinculado con',
   panelRepair: 'Vincular de nuevo',

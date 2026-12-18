@@ -20,11 +20,10 @@ import {
 const startPanel = () =>
   w.visible().find((x) => x.type === 'BUTTON' && /^img\/panel(_on)?\.png$/.test(x.props.normal_src || ''))?.props
     .normal_src
-// The tablet button at the top of the options: "Panel koppeln", or "Panel · 4711" when paired.
+// The tablet page, opened with the Panel button right of the logo.
 function openPanel() {
-  if (w.url !== 'page/options') w.tapAt(...ROUND.options)
-  const code = w.files.has('panel.json') ? saved('panel').code : null
-  w.press(code ? 'Panel · ' + code : T.panelButton)
+  if (w.url !== 'page/start') w.launch()
+  w.tapAt(...PANEL_BTN[w.has(T.resume) ? 'open' : 'start'])
   assert.equal(w.url, 'page/panel')
 }
 // Connect, profile and write each answer a moment later; time runs in small steps, so timers set
@@ -44,7 +43,7 @@ function pairWith(name, label = T.panelPair) {
   if (w.has(T.panelCheck)) answer(name.slice(4, 8))
 }
 
-test('panel: "Panel koppeln" at the top of the options opens the tablet page with an explanation', () => {
+test('panel: the Panel button right of the logo opens the tablet page with an explanation; not in the options', () => {
   w.launch()
   assert.equal(startPanel(), 'img/panel.png', 'grey Panel button on the start screen without a tablet')
   assert.equal(
@@ -53,15 +52,19 @@ test('panel: "Panel koppeln" at the top of the options opens the tablet page wit
     'no board next to the time',
   )
   w.tapAt(...ROUND.options)
-  const icon = w.visible().find((x) => x.type === 'IMG' && /panel_link/.test(x.props.src || ''))
-  assert.equal(icon.props.src, 'img/panel_link_off.png', 'grey board in the button')
+  assert.equal(
+    w.visible().some((x) => x.type === 'IMG' && /panel_link/.test(x.props.src || '')),
+    false,
+    'no Panel button in the options',
+  )
+  w.press(T.done)
   openPanel()
   assert.ok(w.has(T.panel))
   assert.ok(w.has(T.panelHow))
   assert.ok(w.has(T.panelPair))
   assert.equal(w.zos.ble.scanning, false, 'no scan before "Koppeln"')
   w.press(T.back)
-  assert.equal(w.url, 'page/options', 'back to the options')
+  assert.equal(w.url, 'page/start', 'back to the start screen')
 })
 
 test('panel: pairs with the tablet in its pairing window, sends the pair message, shows the code', () => {
@@ -106,13 +109,7 @@ test('panel: pairs with the tablet in its pairing window, sends the pair message
   assert.ok(w.has(T.panelRepair))
   assert.ok(w.has(T.panelForget))
   w.press(T.back)
-  assert.equal(w.url, 'page/options')
-  assert.ok(w.has('Panel · 4711'), 'the button names the paired tablet')
-  assert.ok(
-    w.visible().some((x) => x.type === 'IMG' && x.props.src === 'img/panel_link_on.png'),
-    'lime board',
-  )
-  w.press(T.done)
+  assert.equal(w.url, 'page/start')
   assert.equal(startPanel(), 'img/panel_on.png', 'lime Panel button on the start screen')
 })
 
@@ -131,7 +128,7 @@ test('panel: "Nein" at the check number forgets the tablet again and keeps the w
   assert.equal(w.has(T.panelCheck), false)
   assert.ok(w.has(T.panelPair), 'ready to pair again')
   w.press(T.back)
-  assert.ok(w.has(T.panelButton), 'not paired')
+  assert.equal(startPanel(), 'img/panel.png', 'not paired')
 })
 
 test('panel: "Nein" on the tablet or no answer: not paired, an earlier tablet stays', () => {
@@ -170,7 +167,7 @@ test('panel: "Nein" on the tablet or no answer: not paired, an earlier tablet st
   w.zos.ble.advertise('PPP-2093+')
   settle()
   w.swipe('right')
-  assert.equal(w.url, 'page/options')
+  assert.equal(w.url, 'page/start')
   assert.equal(w.zos.ble.scanning, false)
   assert.deepEqual(saved('panel'), { code: '4711', key })
 })
@@ -257,12 +254,12 @@ test('panel: "Abbrechen", swipe and back key stop the search', () => {
 
   w.press(T.panelPair)
   w.swipe('right')
-  assert.equal(w.url, 'page/options')
+  assert.equal(w.url, 'page/start')
   assert.equal(w.zos.ble.scanning, false)
   openPanel()
   w.press(T.panelPair)
   w.key('back')
-  assert.equal(w.url, 'page/options')
+  assert.equal(w.url, 'page/start')
   assert.equal(w.zos.ble.scanning, false)
 })
 

@@ -159,7 +159,6 @@ export default {
   panel: 'Panel',
   panelHow: "Tap 'Pair watch' in the Panel app, then pair here.",
   panelPair: 'Pair',
-  panelButton: 'Pair panel',
   panelSearch: 'Looking for Panel …',
   panelPairedWith: 'Paired with',
   panelRepair: 'Pair again',

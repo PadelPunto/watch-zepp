@@ -86,7 +86,7 @@ Page(
         h: px(60),
         normal_src: `img/${panelImg}.png`,
         press_src: `img/${panelImg}_press.png`,
-        click_func: () => replace({ url: 'page/panel', params: { from: 'start' } }),
+        click_func: () => replace({ url: 'page/panel' }),
       })
       const nameY = L.top + L.size + 4
       text({

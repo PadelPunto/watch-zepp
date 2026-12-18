@@ -4,7 +4,6 @@
 // (button, swipe right or back key), so the start screen is rebuilt in the chosen language.
 // At the end, under the heading "Über Padel Punto", a card with the version opens the info page,
 // also with replace(); it comes back here.
-// At the top a grey button opens the tablet page (Padel Punto Panel), which also comes back here.
 import * as hmUI from '@zos/ui'
 import { replace } from '@zos/router'
 import { px } from '@zos/utils'
@@ -16,14 +15,12 @@ import { C, TEAM_COLORS, HEADER_H, text, fitText, rect, tappable, button, fullSc
 import { tr, langLabel, resetLang, defaultNames, MAX_NAME } from '../utils/i18n'
 import { safePage, safe } from '../utils/errors'
 import { toast } from '../utils/toast'
-import { loadPanel } from '../utils/panel'
 import { appVersion } from '../utils/version'
 
 const CARD_H = 58
 const STEP = 64
 const SECTION_H = 40
 const HINT_H = 34
-const PANEL_STEP = 64
 // How long after a tap on a card its new value is written (see saveSoon()).
 const SAVE_MS = 500
 const COLOR_IDS = TEAM_COLORS.map((_, i) => i)
@@ -134,8 +131,7 @@ Page(
       const matchOpen = !!state && !isTraining(state.cfg)
 
       this.stopClock = header(tr('options'))
-      this.buildPanel(px(HEADER_H))
-      let y = HEADER_H + PANEL_STEP
+      let y = HEADER_H
       for (const opt of OPTIONS) {
         if (opt.open && !matchOpen) continue
         if (opt.kind === 'section') {
@@ -186,34 +182,6 @@ Page(
           return true
         }),
       })
-    },
-
-    // "Panel koppeln" as a grey pill like "Optionen" / "Verlauf" on the start screen, with the
-    // board of the match's top bar; with a paired tablet board and label turn lime: "Panel · 4711".
-    buildPanel(y) {
-      const { code } = loadPanel()
-      const label = code ? 'Panel · ' + code : tr('panelButton')
-      const fit = fitText(label, px(280), [24, 22, 20].map(px))
-      const tw = hmUI.getTextLayout(fit.text, { text_size: fit.size, text_width: px(330), wrapped: 0 }).width
-      const left = px(195) - Math.round((px(22) + px(10) + tw) / 2)
-      const card = rect({ x: px(12), y: y + px(4), w: px(366), h: px(52), radius: px(26), color: C.pill })
-      const icon = hmUI.createWidget(hmUI.widget.IMG, {
-        x: left,
-        y: y + px(22),
-        w: px(22),
-        h: px(16),
-        src: code ? 'img/panel_link_on.png' : 'img/panel_link_off.png',
-      })
-      const name = text({
-        x: left + px(32),
-        y: y + px(4),
-        w: tw + px(8),
-        h: px(52),
-        text: fit.text,
-        text_size: fit.size,
-        color: code ? C.ball : 0xffffff,
-      })
-      tappable(card, [icon, name], C.pill, C.tile, () => replace({ url: 'page/panel' }))
     },
 
     buildAbout(y) {
