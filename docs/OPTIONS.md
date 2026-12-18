@@ -12,7 +12,7 @@ screen.
 
 The grey button at the very top connects the watch to **Padel Punto Panel**, the free app that
 shows the score big on an Android tablet or phone at the court. The same page also opens from the
-Panel button on the start screen (the board with two waves, fourth of the round buttons), which
+round Panel button right of the logo on the start screen (the board with two waves), which
 turns lime while a tablet is paired.
 
 1. In Panel, tap **Pair watch**.

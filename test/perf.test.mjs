@@ -11,7 +11,7 @@ import { replay } from '../utils/score.js'
 import { STRINGS } from '../locales/index.js'
 
 // The round buttons on the start screen (test/app/helpers.mjs).
-const ROUND = { history: [195, 372], options: [339, 372] }
+const ROUND = { history: [236, 372], options: [318, 372] }
 // The undo/end pill under the match cards (test/app/helpers.mjs).
 const BAR = { undo: [145, 419], end: [245, 419] }
 

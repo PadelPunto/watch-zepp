@@ -2,7 +2,7 @@
 // forgetting it. Bluetooth is the master mock in test/mock/zos.mjs.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { BAR, CARD_Y, ROUND, T, w, saved, log, startMatch, points, games, openTraining } from './helpers.mjs'
+import { BAR, CARD_Y, ROUND, PANEL_BTN, T, w, saved, log, startMatch, points, games, openTraining } from './helpers.mjs'
 import { mstOffAllCb } from '../mock/zos.mjs'
 import {
   SCAN_MS,
@@ -16,7 +16,7 @@ import {
   WRITE_MS,
 } from '../../utils/panel.js'
 
-// The round Panel button on the start screen: its image, grey without a tablet, lime when paired.
+// The round Panel button right of the logo: its image, grey without a tablet, lime when paired.
 const startPanel = () =>
   w.visible().find((x) => x.type === 'BUTTON' && /^img\/panel(_on)?\.png$/.test(x.props.normal_src || ''))?.props
     .normal_src
@@ -285,17 +285,17 @@ test('panel: forget keeps the watch key, pairing again sends the same key', () =
 
 test('panel: the Panel button on the start screen opens the tablet page; back, swipe and key lead back to it', () => {
   w.launch()
-  w.tapAt(...ROUND.panel)
+  w.tapAt(...PANEL_BTN.start)
   assert.equal(w.url, 'page/panel')
   assert.ok(w.has(T.panelHow))
   w.press(T.back)
   assert.equal(w.url, 'page/start', 'back to the start screen, not the options')
-  w.tapAt(...ROUND.panel).swipe('right')
+  w.tapAt(...PANEL_BTN.start).swipe('right')
   assert.equal(w.url, 'page/start', 'swipe right')
-  w.tapAt(...ROUND.panel).key('back')
+  w.tapAt(...PANEL_BTN.start).key('back')
   assert.equal(w.url, 'page/start', 'back key')
   // Pairing rebuilds the page (check number, then the code): back still goes to the start screen.
-  w.tapAt(...ROUND.panel)
+  w.tapAt(...PANEL_BTN.start)
   pairWith('PPP-4711+')
   assert.deepEqual(saved('panel').code, '4711')
   assert.ok(w.has('PPP-4711'))
@@ -303,7 +303,7 @@ test('panel: the Panel button on the start screen opens the tablet page; back, s
   assert.equal(w.url, 'page/start')
   assert.equal(startPanel(), 'img/panel_on.png')
   // "Entkoppeln" also rebuilds it.
-  w.tapAt(...ROUND.panel).press(T.panelForget)
+  w.tapAt(...PANEL_BTN.start).press(T.panelForget)
   w.press(T.back)
   assert.equal(w.url, 'page/start')
   assert.equal(startPanel(), 'img/panel.png')
@@ -319,6 +319,10 @@ test('panel: the Panel button also with an open match; a damaged file means not 
   if (w.url === 'page/match') w.tapAt(...BAR.end).press(T.leave)
   assert.ok(w.has(T.resume), 'open match')
   assert.equal(startPanel(), 'img/panel.png')
+  w.tapAt(...PANEL_BTN.open)
+  assert.equal(w.url, 'page/panel', 'also beside the smaller logo')
+  w.press(T.back)
+  assert.equal(w.url, 'page/start')
   w.closeApp()
   w.files.set('panel.json', JSON.stringify({ code: '4711', key: 'abcd1234' }))
   w.launch()

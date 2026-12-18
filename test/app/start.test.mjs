@@ -4,7 +4,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { px } from '../mock/zos.mjs'
-import { T, w, versionLabel, openOptions, openHistory, startMatch, points, ROUND } from './helpers.mjs'
+import { T, w, versionLabel, openOptions, openHistory, startMatch, points, ROUND, PANEL_BTN } from './helpers.mjs'
 
 // ---- start screen, info, navigation ----
 
@@ -15,17 +15,18 @@ test('first start: start screen without "Weiter", own clock, no system bar', () 
   assert.equal(w.zos.statusBar, false)
 })
 
-// Under "Neues Spiel" a row of five round buttons, the same with and without "Weiter".
+// Under "Neues Spiel" a row of four round buttons, the same with and without "Weiter"; right of the
+// logo the round Panel button.
 const roundRow = () =>
   w
     .visible()
-    .filter((x) => x.type === 'BUTTON' && x.props.normal_src)
+    .filter((x) => x.type === 'BUTTON' && x.props.normal_src && !/^img\/panel/.test(x.props.normal_src))
     .sort((a, b) => a.props.x - b.props.x)
-const ICONS = ['img/cone.png', 'img/clock.png', 'img/history.png', 'img/panel.png', 'img/gear.png']
+const ICONS = ['img/cone.png', 'img/clock.png', 'img/history.png', 'img/gear.png']
 const checkRow = () => {
   const row = roundRow()
   assert.deepEqual(
-    row.map((b) => b.props.normal_src.replace('clock_on', 'clock').replace('panel_on', 'panel')),
+    row.map((b) => b.props.normal_src.replace('clock_on', 'clock')),
     ICONS,
   )
   const big = w.button(T.newGame).props
@@ -40,17 +41,26 @@ const checkRow = () => {
     assert.ok(row[i].props.x >= row[i - 1].props.x + row[i - 1].props.w + px(10), 'apart enough to hit')
   }
   const mid = (row[0].props.x + last.x + last.w) / 2
+  // the Panel button: right of the logo, vertically centered on it, clear of the rounded corner
+  const logo = w.visible().find((x) => x.type === 'IMG' && /logo/.test(x.props.src)).props
+  const panel = w
+    .visible()
+    .find((x) => x.type === 'BUTTON' && /^img\/panel(_on)?\.png$/.test(x.props.normal_src || '')).props
+  assert.ok(panel.x >= logo.x + logo.w + px(30), 'right of the logo')
+  assert.ok(panel.x + panel.w <= px(372), 'clear of the right edge')
+  assert.ok(Math.abs(panel.y + panel.h / 2 - (logo.y + logo.h / 2)) <= 1, 'centered on the logo')
+  assert.ok(panel.y >= px(40), 'clear of the time and the rounded top')
   assert.ok(Math.abs(mid - px(195)) <= 1, 'centered')
 }
 
-test('round buttons under "Neues Spiel": training, court time, history, Panel, options', () => {
+test('round buttons under "Neues Spiel": training, court time, history, options; Panel right of the logo', () => {
   w.launch()
   checkRow()
   for (const [btn, url] of [
     [ROUND.training, 'page/training'],
     [ROUND.court, 'page/court'],
     [ROUND.history, 'page/history'],
-    [ROUND.panel, 'page/panel'],
+    [PANEL_BTN.start, 'page/panel'],
     [ROUND.options, 'page/options'],
   ]) {
     w.closeApp()
