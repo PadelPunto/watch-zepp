@@ -15,6 +15,11 @@ All changes to Padel Punto, newest version first.
   while a tablet is paired and replaces the small board next to the time. “Pair panel” is no
   longer at the top of the options: the Panel button is the one way in.
 
+### 🔧 Changed
+
+- **Website on the info page:** Options → About Padel Punto now shows the website
+  padelpunto.github.io instead of the e-mail address: guides, FAQ and the feedback form are there.
+
 ### 🐛 Fixed
 
 - **Panel keeps up:** After a slow moment on the Bluetooth link, every following point could reach
