@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Puts the current state on the watch as "PP BETA", next to the real Padel Punto from the Zepp App
-# Store: its own appId (1132341), the name "PP BETA", version 2.0.0 and the orange BETA icon, so the store app,
+# Store: its own appId (1132341), the name "PP BETA", version 2.0.1 and the orange BETA icon, so the store app,
 # its matches and its updates stay untouched. The test app has its own storage (history, options,
 # tablet pairing). app.json and the icon are changed only while this runs and put back afterwards,
 # also when it fails or is stopped.
@@ -12,8 +12,8 @@ cd "$(dirname "$0")/.."
 
 REAL_ID=1132340
 TEST_ID=1132341
-TEST_VERSION=2.0.0      # the version under test; the real app.json keeps the store version
-TEST_CODE=11
+TEST_VERSION=2.0.1      # the version under test; the real app.json keeps the store version
+TEST_CODE=12
 ICON=assets/default.s/icon.png
 
 grep -q "\"appId\": $REAL_ID" app.json || { echo "app.json does not have appId $REAL_ID - is a test run still open?"; exit 1; }
