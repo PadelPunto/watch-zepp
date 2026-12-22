@@ -14,6 +14,8 @@ All changes to Padel Punto, newest version first.
   Padel Punto Panel at once; back leads to the start screen again. It turns lime
   while a tablet is paired and replaces the small board next to the time. “Pair panel” is no
   longer at the top of the options: the Panel button is the one way in.
+- **Correct who serves:** Picked the wrong team at the start? Long press the card of the team that
+  serves, at any time in the match or a training. The badge names it, and the score stays.
 
 ### 🔧 Changed
 
@@ -25,6 +27,9 @@ All changes to Padel Punto, newest version first.
 - **Panel keeps up:** After a slow moment on the Bluetooth link, every following point could reach
   Panel up to 3 seconds late. Now the points arrive at once again. Pairing and the match also use
   the same, simpler connection to Panel.
+- **Match time without breaks:** After “Leave” the match time kept running until “Continue”, even
+  overnight, and an old open match could show a whole day in the history. The time in between no
+  longer counts.
 
 ## 2.0.0 · 2026-12-17
 

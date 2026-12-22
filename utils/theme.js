@@ -273,7 +273,7 @@ export const MOVE_PX = 15
 
 // The longest a card stays lit without a CLICK_UP; the system swallows it when a slide
 // turns into a swipe or a scroll.
-const PRESS_MAX_MS = 800
+export const PRESS_MAX_MS = 800
 
 // A long press (history: arm a card for deletion; options: default team name).
 export const HOLD_MS = 600
@@ -317,7 +317,8 @@ export function onTouch(widgets, { down, slide, up }) {
 // holding longer than PRESS_MAX_MS without a lift. A tap that reaches several of the stacked
 // widgets only counts once. With onHold, holding still for HOLD_MS calls it instead of onTap;
 // not if the page scrolled meanwhile (the watch may stop reporting moves while it scrolls).
-export function tappable(card, widgets, color, pressColor, onTap, onHold) {
+// holdMs: another time to hold, e.g. PRESS_MAX_MS, so that no slow tap turns into a long press.
+export function tappable(card, widgets, color, pressColor, onTap, onHold, holdMs = HOLD_MS) {
   let lastTap = 0
   let pressed = false
   let timer = null
@@ -334,8 +335,11 @@ export function tappable(card, widgets, color, pressColor, onTap, onHold) {
       pressed = true
       card.setProperty(hmUI.prop.COLOR, pressColor)
       clearTimeout(timer)
-      timer = setTimeout(safe('touch', release), PRESS_MAX_MS)
-      if (!onHold) return
+      // a long press releases the card by itself
+      if (!onHold) {
+        timer = setTimeout(safe('touch', release), PRESS_MAX_MS)
+        return
+      }
       const top = getScrollTop()
       clearTimeout(holdTimer)
       holdTimer = setTimeout(
@@ -344,7 +348,7 @@ export function tappable(card, widgets, color, pressColor, onTap, onHold) {
           release()
           if (!scrolled) onHold()
         }),
-        HOLD_MS,
+        holdMs,
       )
     },
     slide: release,

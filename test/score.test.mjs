@@ -14,6 +14,9 @@ import {
   hasStarted,
   replay,
   spokenWords,
+  resumed,
+  swapServer,
+  durationText,
 } from '../utils/score.js'
 
 const cfg = (o = {}) => ({ mode: 'adv', bestOf: 3, decider: 'set', firstServer: 0, ...o })
@@ -315,4 +318,34 @@ test('announcement: golden point, star point and the match tiebreak', () => {
   assert.deepEqual(spokenWords(tb), [], 'above 20 there is no word')
   for (let i = 0; i < 6; i++) tb = pts(tb, [0, 0, 0, 0, 0, 0, 0])
   assert.deepEqual(spokenWords(tb), [], 'nothing once the match is won')
+})
+
+test('playing time: the time a match was left does not count, also over several breaks', () => {
+  const MIN = 60000
+  let { s } = play(newMatch(cfg(), 0), 'aab')
+  s = { ...s, leftAt: 30 * MIN }
+  assert.equal(durationText(s, 1000 * MIN), '0:30', 'stands while left')
+  s = resumed(s, 1000 * MIN)
+  assert.equal(s.leftAt, null)
+  assert.equal(durationText(s, 1010 * MIN), '0:40')
+  s = resumed({ ...s, leftAt: 1010 * MIN }, 1100 * MIN)
+  assert.equal(durationText(s, 1105 * MIN), '0:45')
+  assert.equal(resumed(s, 5), s, 'not left: nothing changes')
+  // the watch clock set back meanwhile must not add playing time
+  assert.equal(durationText(resumed({ ...newMatch(cfg(), 0), leftAt: 30 * MIN }, 20 * MIN), 30 * MIN), '0:30')
+  const e = summary({ ...s, leftAt: 1105 * MIN }, 9000 * MIN)
+  assert.equal(durationText(e, e.endedAt), '0:45', 'filed later: ends when it was left')
+})
+
+test('swapServer: the same match with the other first server, at any score', () => {
+  const seqs = ['', 'a', 'aab', game(0) + 'b', (game(0) + game(1)).repeat(6), (game(0) + game(1)).repeat(6) + 'aabab']
+  for (const seq of seqs) {
+    for (const more of ['', 'abbab', 'aaaaaaaabbbb']) {
+      const swapped = play(swapServer(play(newMatch(cfg(), 0), seq).s), more).s
+      const other = play(newMatch(cfg({ firstServer: 1 }), 0), seq + more).s
+      assert.equal(currentServer(swapped), currentServer(other), seq + '|' + more)
+      assert.deepEqual([swapped.points, swapped.games, swapped.sets], [other.points, other.games, other.sets])
+      assert.equal(swapped.cfg.firstServer, 1)
+    }
+  }
 })

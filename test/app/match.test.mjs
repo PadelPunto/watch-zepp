@@ -365,3 +365,25 @@ test('a mistyped winning point can still be undone until "Ende" is tapped', () =
   points(1, 1)
   assert.equal(pointText(1), '15')
 })
+
+test('long press on a card: that team serves, the score stays, undo keeps it', () => {
+  w.launch()
+  startMatch()
+  points(0, 2)
+  const first = saved('match').state.cfg.firstServer
+  const t = 1 - first
+  const hold = (team, ms) => w.tapAt(60, CARD_Y[team] + 90, { ms }).tick(200)
+  hold(t, 1000)
+  assert.equal(saved('match').state.cfg.firstServer, t)
+  assert.ok(w.has(T.serveFor.replace('{name}', [T.green, T.blue][t].toUpperCase())), 'the badge names the team')
+  assert.deepEqual([pointText(0), pointText(1)], ['30', '0'])
+  w.tick(3000)
+  assert.ok(!w.has(T.serveFor.replace('{name}', [T.green, T.blue][t].toUpperCase())))
+  hold(t, 1000)
+  assert.equal(saved('match').state.cfg.firstServer, t, 'again on the serving team: stays')
+  w.tapAt(...BAR.undo)
+  assert.equal(saved('match').state.cfg.firstServer, t)
+  assert.equal(pointText(0), '15')
+  hold(0, 700)
+  assert.equal(pointText(0), '30', 'a slow tap is still a point')
+})

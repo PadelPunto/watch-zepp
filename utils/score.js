@@ -21,6 +21,7 @@
 // match tiebreak; mode, bestOf, games, decider and sides don't matter then.
 
 import { isTraining, trainingServer, trainingWinner } from './training'
+import { playedMs } from './duration'
 
 export function newMatch(cfg, now) {
   const s = {
@@ -37,6 +38,8 @@ export function newMatch(cfg, now) {
     winner: null,
     startedAt: now,
     endedAt: null,
+    leftAt: null, // left with "Verlassen" (or closed) at this time and not resumed yet
+    away: 0, // milliseconds the match was left in all; they don't count as playing time
   }
   if (isTraining(cfg)) startTiebreak(s, cfg.target || cfg.total, true)
   return s
@@ -215,9 +218,25 @@ export function setsText(s) {
     .join('  ')
 }
 
+// The match goes on after it was left: the time in between doesn't count as playing time.
+export function resumed(s, now) {
+  if (typeof s.leftAt !== 'number') return s
+  return { ...s, away: (s.away || 0) + Math.max(0, now - s.leftAt), leftAt: null }
+}
+
+// The other team serves, for a first server picked wrongly: every serve so far and from here on
+// changes sides, the score stays.
+export function swapServer(s) {
+  return {
+    ...s,
+    cfg: { ...s.cfg, firstServer: other(s.cfg.firstServer) },
+    server: other(s.server),
+    tbFirstServer: other(s.tbFirstServer),
+  }
+}
+
 export function durationText(s, now) {
-  const ms = (s.endedAt || now) - s.startedAt
-  const min = Math.max(0, Math.floor(ms / 60000))
+  const min = Math.floor(playedMs(s, now) / 60000)
   return `${Math.floor(min / 60)}:${String(min % 60).padStart(2, '0')}`
 }
 
@@ -257,7 +276,8 @@ export function summary(s, now) {
   }
   return {
     startedAt: s.startedAt,
-    endedAt: s.endedAt || now,
+    endedAt: s.endedAt || s.leftAt || now,
+    ...(s.away ? { away: s.away } : {}),
     mode: s.cfg.mode,
     names: s.cfg.names,
     colors: s.cfg.colors,

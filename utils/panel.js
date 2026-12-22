@@ -10,6 +10,7 @@ import * as ble from '@zos/ble'
 import { getDeviceInfo } from '@zos/device'
 import { read, write, remove } from './files'
 import { safe } from './errors'
+import { playedMs } from './duration'
 
 export const SERVICE = 'e5f2a000-6b3c-4c2a-9f1e-7061646c7074'
 export const SCORE = 'e5f2a001-6b3c-4c2a-9f1e-7061646c7074'
@@ -509,7 +510,7 @@ export function scoreMessage(s, { e, w, key, now, labels, server, hint, sw = fal
     s: sets,
     sv: server,
     h: hint,
-    t: Math.max(0, Math.round(((s.endedAt || now) - s.startedAt) / 1000)),
+    t: Math.round(playedMs(s, now) / 1000),
     r: { m: s.cfg.mode, b: s.cfg.bestOf, gs: s.cfg.games, d: s.cfg.decider },
     k: key,
     ...(sw ? { sw: 1 } : {}),

@@ -25,6 +25,8 @@ export function loadGame() {
   if (isMoves(moves) && (moves.length > 0 || !wellFormed || !hasStarted(state))) {
     const rebuilt = replay(state.cfg, state.startedAt, moves)
     if (rebuilt.winner !== null) rebuilt.endedAt = typeof state.endedAt === 'number' ? state.endedAt : null
+    else if (typeof state.leftAt === 'number') rebuilt.leftAt = state.leftAt
+    if (state.away > 0) rebuilt.away = state.away
     return { state: rebuilt, moves }
   }
   if (wellFormed) return { state, moves: [] }
@@ -74,7 +76,19 @@ const MATCH_CFG = [
 export function saveMatch(state, moves) {
   const cfg = {}
   for (const key of MATCH_CFG) cfg[key] = state.cfg[key]
-  return write('match', { state: { cfg, startedAt: state.startedAt, endedAt: state.endedAt }, moves })
+  const { startedAt, endedAt, leftAt, away } = state
+  const times = { startedAt, ...(endedAt ? { endedAt } : {}), ...(leftAt ? { leftAt } : {}), ...(away ? { away } : {}) }
+  return write('match', { state: { cfg, ...times }, moves, at: Math.round((Date.now() - startedAt) / 1000) })
+}
+
+// On the start screen an open match has been left. Closed without "Verlassen" (flat battery, restart),
+// it counts as left at its last save, which is its last point (at: seconds since the start).
+export function markLeft() {
+  const saved = read('match', null)
+  if (!saved || !saved.state || typeof saved.at !== 'number') return
+  if (typeof saved.state.endedAt === 'number' || typeof saved.state.leftAt === 'number') return
+  saved.state.leftAt = saved.state.startedAt + saved.at * 1000
+  write('match', saved)
 }
 
 export function clearMatch() {

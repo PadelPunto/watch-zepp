@@ -5,7 +5,7 @@ import * as hmUI from '@zos/ui'
 import { replace, push } from '@zos/router'
 import { px } from '@zos/utils'
 import { hasStarted } from '../utils/score'
-import { loadMatch, archiveMatch, matchStatus } from '../utils/store'
+import { loadMatch, archiveMatch, matchStatus, markLeft } from '../utils/store'
 import { C, text, button, restyle, clock, fullScreen, confirmTwice } from '../utils/theme'
 import { tr, APP_NAME } from '../utils/i18n'
 import { safePage } from '../utils/errors'
@@ -48,6 +48,7 @@ Page(
         if (saved && saved.winner !== null) archiveMatch(saved)
       }
       this.open = status === 'open'
+      if (this.open) markLeft()
       // Replacing an open match needs a second tap; the old one goes to the log as abandoned.
       this.newConfirm = confirmTwice(
         (on) => this.paintNew(on ? tr('endOld') : tr('newGame')),

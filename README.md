@@ -45,7 +45,7 @@
     </td>
     <td width="33%" valign="top">
       <h4>🔊 Score calls</h4>
-      <p>“Thirty – fifteen”, “deuce”, “advantage”: the watch calls the score after every point, offline, in English.</p>
+      <p>“Thirty – fifteen”, “deuce”, “advantage”: switch it on in the options and the watch calls the score after every point, offline, in English.</p>
       <h4></h4>
     </td>
     <td width="33%" valign="top">
@@ -88,7 +88,8 @@ Every option on the watch, with its values and the padel rules behind it: **[Opt
 **⌚ On court**
 
 - **Your point of view:** your team at the bottom, a lime bar shows who serves from which side
-- **Who serves first:** pick a team, or let a spinning racket decide (a fair 50:50)
+- **Who serves first:** pick a team, or let a spinning racket decide (a fair 50:50); picked the
+  wrong one? Long press the card of the team that serves
 - **Score call** (optional): in English, the padel standard, offline, low or high volume
 - **Undo** any number of points with ↺, even the winning one until you end the match with ■
 - **Court time:** a firm buzz before your booking ends, even with the app closed

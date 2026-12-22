@@ -16,6 +16,8 @@ import { HeartRate } from '@zos/sensor'
 import {
   addPoint,
   replay,
+  resumed,
+  swapServer,
   pointLabels,
   pointSteps,
   deuceInfo,
@@ -45,6 +47,7 @@ import {
   teamColor,
   lazy,
   confirmTwice,
+  PRESS_MAX_MS,
 } from '../utils/theme'
 import { tr, teamNames, hintText } from '../utils/i18n'
 import { createVoice, VOICE_LANG } from '../utils/voice'
@@ -58,6 +61,8 @@ const CARD_Y = [238, 54]
 const CARD_H = 152
 const HINT_Y = 208
 const SWITCH_MS = 5000
+// How long the badge names the serving team after a long press on its card.
+const SERVE_MS = 2500
 // How long the games tile of the team that won a game lights up in ball color.
 const FLASH_MS = 700
 const MAX_BRIGHT_MS = 2147483000
@@ -130,6 +135,7 @@ Page(
       this.state = state
       this.moves = moves
       this.switchUntil = 0
+      this.serveUntil = 0
       if (!this.state) replace({ url: 'page/start' })
     },
 
@@ -141,6 +147,11 @@ Page(
       // Names and colors changed in the options after "Verlassen" count at once; the rules stay
       // as the match started (see the hint on the options page).
       this.state = { ...this.state, cfg: { ...this.state.cfg, names: cfg.names, colors: cfg.colors } }
+      // Back with "Weiter": the time the match was left doesn't count.
+      if (this.state.leftAt) {
+        this.state = resumed(this.state, Date.now())
+        this.save()
+      }
       this.keepScreenOn = cfg.screen === 'on'
       this.switchBuzz = cfg.switchBuzz === 'on'
       // The timed break (option "Pausen", off by default).
@@ -369,7 +380,15 @@ Page(
         color: C.muted,
         align_h: hmUI.align.CENTER_H,
       })
-      tappable(card, [name, points, win, tile, games, caption, ...edges], team.card, team.press, () => this.point(t))
+      tappable(
+        card,
+        [name, points, win, tile, games, caption, ...edges],
+        team.card,
+        team.press,
+        () => this.point(t),
+        () => this.setServer(t),
+        PRESS_MAX_MS,
+      )
       return {
         tile: lazy(tile),
         caption: lazy(caption),
@@ -400,6 +419,7 @@ Page(
       else buzz()
       this.moves.push(t)
       this.state = state
+      this.serveUntil = 0
       if (events.includes('match')) this.state.endedAt = Date.now()
       if (events.includes('game')) this.flash(t)
       // An Americano is won by whoever is ahead, not by the last point (-1: level).
@@ -422,6 +442,24 @@ Page(
       const e = panelEvent(events)
       this.sendPanel(events, e === 'match' ? state.winner : e === 'set' || e === 'game' ? t : null)
       this.announce(events.includes('game') ? t : null)
+    },
+
+    // Long press on a card: this team serves (the first server was picked wrongly). The score stays,
+    // the badge names the team. It waits as long as a tap can last, so no slow tap is lost to it.
+    setServer(t) {
+      if (this.leaving || this.bannerOn || this.state.winner !== null) return
+      buzz()
+      this.serveUntil = Date.now() + SERVE_MS
+      clearTimeout(this.serveTimer)
+      this.serveTimer = setTimeout(
+        safe('serve', () => this.renderStatus()),
+        SERVE_MS + 100,
+      )
+      if (currentServer(this.state) === t) return this.renderStatus()
+      this.state = swapServer(this.state)
+      this.save()
+      this.render()
+      this.sendPanel(['sync'])
     },
 
     // The score after a point or undo; a won game is called with the winner's color instead
@@ -489,6 +527,10 @@ Page(
       buzz()
       if (!this.confirming) return this.undo()
       this.endConfirm.stop()
+      if (this.state.winner === null) {
+        this.state = { ...this.state, leftAt: Date.now() }
+        this.save()
+      }
       this.endPanel('leave', () => replace({ url: 'page/start' }))
     },
 
@@ -576,8 +618,9 @@ Page(
       this.hideBanner()
       if (!this.moves.length) return
       this.moves.pop()
-      this.state = replay(this.state.cfg, this.state.startedAt, this.moves)
+      this.state = { ...replay(this.state.cfg, this.state.startedAt, this.moves), away: this.state.away }
       this.switchUntil = 0
+      this.serveUntil = 0
       this.stopPause()
       clearTimeout(this.flashTimer)
       this.flashTeam = null
@@ -741,6 +784,9 @@ Page(
       const left = this.pauseUntil - Date.now()
       if (left > 0) hint = tr('pauseLeft', { t: clockText(left) })
       if (Date.now() < this.switchUntil) hint = tr('switchSides')
+      if (Date.now() < this.serveUntil) {
+        hint = tr('serveFor', { name: teamNames(s.cfg)[currentServer(s)] })
+      }
       this.hintBg.set(hmUI.prop.VISIBLE, !!hint)
       this.hintW.set(hmUI.prop.VISIBLE, !!hint)
       // Smaller if needed, e.g. "Bola de partido NARANJA"; measured only when the text changes.
@@ -770,6 +816,7 @@ Page(
       offGesture()
       if (this.stopClock) this.stopClock()
       clearTimeout(this.switchTimer)
+      clearTimeout(this.serveTimer)
       clearTimeout(this.flashTimer)
       clearTimeout(this.bannerTimer)
       this.stopPause()
