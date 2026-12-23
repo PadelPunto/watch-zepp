@@ -103,7 +103,7 @@ test('info: "Über Padel Punto" at the end of the options, a card with the versi
   assert.ok(w.has('›'))
   w.press(versionLabel())
   assert.equal(w.url, 'page/info')
-  assert.ok(w.has('Version 2.0.0'))
+  assert.ok(w.has('Version 2.0.1'))
   assert.ok(w.has('padelpunto.github.io'))
   assert.ok(w.has('Open source · free'))
   assert.equal(w.has('Toni & Claude AI'), false)

@@ -150,8 +150,8 @@ search for “Padel Punto”. New versions reach the store after Zepp's review, 
 > **Got another Amazfit watch with Zepp OS 4+?** Padel Punto is made for the square Bip 6, Active 2 (Square) and Bip Max, and I would love to bring it to
 > more watches, for example with round screens like the Active 2, Balance or T-Rex 3.
 >
-> 1. Open an **[issue](https://github.com/PadelPunto/watch-zepp/issues/new?title=Tester:%20)** or write to
->    <padel.punto.app@gmail.com> with your watch model and its Zepp OS version (on the watch: Settings → About).
+> 1. Open an **[issue](https://github.com/PadelPunto/watch-zepp/issues/new?title=Tester:%20)** or use the
+>    [feedback form](https://padelpunto.github.io/feedback.html) with your watch model and its Zepp OS version (on the watch: Settings → About).
 > 2. You get a test build for your watch.
 > 3. Play a match or two and tell me what looks wrong. Photos of the watch help a lot.
 

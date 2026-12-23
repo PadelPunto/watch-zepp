@@ -24,8 +24,8 @@ import {
 test('diagnosis: five quick taps on the logo open it, slow or fewer taps or the version do not', () => {
   w.launch()
   openInfo()
-  assert.ok(w.has('Version 2.0.0'))
-  for (let i = 0; i < 5; i++) w.press('Version 2.0.0')
+  assert.ok(w.has('Version 2.0.1'))
+  for (let i = 0; i < 5; i++) w.press('Version 2.0.1')
   assert.equal(w.url, 'page/info', 'the version line no longer counts')
   for (let i = 0; i < 4; i++) w.tapAt(...LOGO)
   assert.equal(w.url, 'page/info')
@@ -50,7 +50,7 @@ test('diagnosis: watch, app version, storage and the match count', () => {
     `${DEVICE.width}×${DEVICE.height} eckig`,
     '5.0 · API 4.2',
     '5.0.1.2',
-    '2.0.0 (11)',
+    '2.0.1 (12)',
     '3.0 GB / 4.0 GB',
     '9.0 MB',
   ])
