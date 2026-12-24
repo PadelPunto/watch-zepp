@@ -111,7 +111,7 @@ Every option on the watch, with its values and the padel rules behind it: **[Opt
 </p>
 
 Put an Android tablet or phone at the court and everyone sees the score: the free app **Padel Punto Panel**
-shows it big, live from your watch over Bluetooth, in two designs. You keep counting on the watch
+shows it big, live from your watch over Bluetooth, in five designs. You keep counting on the watch
 as always; if Panel is gone, nothing changes.
 
 - **Pair once:** tap “Pair watch” in Panel (it speaks the same five languages), then on the watch
