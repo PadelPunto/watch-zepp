@@ -9,19 +9,21 @@ import { existsSync, readFileSync } from 'node:fs'
 import vm from 'node:vm'
 import { w, startMatch, tapTeam } from './helpers.mjs'
 import { newMatch, addPoint, pointLabels } from '../../utils/score.js'
-import { scoreMessage } from '../../utils/panel.js'
+import { scoreMessage } from '../../utils/panelMessage.js'
 import { MAX_NAME } from '../../utils/i18n.js'
 import { STRINGS as LOCALES } from '../../locales/index.js'
 import { COLOR_KEYS } from '../../utils/config.js'
 
-const PANEL_JS = new URL('../../../Panel/app/src/main/assets/designs/panel.js', import.meta.url)
-const skip = existsSync(PANEL_JS) ? false : 'the tablet app is not next to this repository'
+const DESIGNS = new URL('../../../Panel/app/src/main/assets/designs/', import.meta.url)
+// The scripts every design loads, in its order (SCRIPTS in test/load.mjs of the tablet app).
+const SCRIPTS = ['texts.js', 'score.js', 'home.js', 'panel.js']
+const skip = existsSync(DESIGNS) ? false : 'the tablet app is not next to this repository'
 
 test('tablet: the tablet app is there when a release needs it', () => {
   if (skip && process.env.PP_NEED_PANEL === '1') assert.fail(`${skip} (../Panel): clone app-android next to it`)
 })
 
-// designs/panel.js as the tablet loads it, without a page (as test/load.mjs of the tablet app).
+// The scripts of designs/ as the tablet loads them, without a page (as test/load.mjs of the tablet app).
 function tablet() {
   const store = { getItem: () => null, setItem: () => {}, removeItem: () => {} }
   const ctx = vm.createContext({
@@ -36,7 +38,7 @@ function tablet() {
     document: { createElement: () => ({}), head: { appendChild: () => {} } },
   })
   ctx.window = ctx
-  vm.runInContext(readFileSync(PANEL_JS, 'utf8'), ctx)
+  for (const f of SCRIPTS) vm.runInContext(readFileSync(new URL(f, DESIGNS), 'utf8'), ctx)
   return ctx
 }
 

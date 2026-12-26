@@ -6,7 +6,7 @@ import { set, cancel } from '@zos/alarm'
 import { read, write } from './files'
 
 export const WARN_CHOICES = [5, 10, 15]
-export const ALERT_URL = 'page/courtAlert'
+const ALERT_URL = 'page/courtAlert'
 const MIN = 60000
 
 // The saved court time; end is null when none is set or it is over.

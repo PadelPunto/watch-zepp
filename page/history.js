@@ -13,8 +13,6 @@ import { isTraining } from '../utils/training'
 import { loadLog, clearLog, deleteLogEntry } from '../utils/store'
 import {
   C,
-  CONFIRM_MS,
-  HOLD_MS,
   HEADER_H,
   text,
   fitText,
@@ -26,9 +24,8 @@ import {
   header,
   wideButton,
   backButton,
-  confirmTwice,
-  onTouch,
 } from '../utils/theme'
+import { CONFIRM_MS, HOLD_MS, confirmTwice, onTouch } from '../utils/touch'
 import { tr, dateText, colorName } from '../utils/i18n'
 import { safePage, safe } from '../utils/errors'
 

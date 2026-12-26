@@ -4,17 +4,9 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { BAR, CARD_Y, ROUND, PANEL_BTN, T, w, saved, log, startMatch, points, games, openTraining } from './helpers.mjs'
 import { mstOffAllCb } from '../mock/zos.mjs'
-import {
-  SCAN_MS,
-  RETRY_MS,
-  ANSWER_MS,
-  ANSWER_GRACE_MS,
-  RESCAN_MS,
-  CONNECT_MS,
-  SCAN_RETRY_MS,
-  SCAN_TRIES,
-  WRITE_MS,
-} from '../../utils/panel.js'
+import { SCAN_MS, CONNECT_MS } from '../../utils/panelBle.js'
+import { RETRY_MS, WRITE_MS } from '../../utils/panelLink.js'
+import { ANSWER_MS, ANSWER_GRACE_MS, RESCAN_MS, SCAN_RETRY_MS, SCAN_TRIES } from '../../utils/panelPair.js'
 
 // The round Panel button right of the logo: its image, grey without a tablet, lime when paired.
 const startPanel = () =>

@@ -12,19 +12,8 @@ import { create, id } from '@zos/media'
 import { size } from '../utils/files'
 import { loadLog } from '../utils/store'
 import { loadErrors, clearErrors, safePage } from '../utils/errors'
-import {
-  C,
-  HEADER_H,
-  text,
-  fitText,
-  button,
-  restyle,
-  fullScreen,
-  header,
-  backButton,
-  confirmTwice,
-  onLeave,
-} from '../utils/theme'
+import { C, HEADER_H, text, fitText, button, restyle, fullScreen, header, backButton } from '../utils/theme'
+import { confirmTwice, onLeave } from '../utils/touch'
 import { tr, dateText } from '../utils/i18n'
 
 const ROW_H = 30

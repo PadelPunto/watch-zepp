@@ -30,30 +30,16 @@ import {
 import { isTraining, pointsToWin, matchBalls, americanoInfo, trainingProgress } from '../utils/training'
 import { loadCfg } from '../utils/config'
 import { loadGame, saveMatch, archiveMatch, clearMatch } from '../utils/store'
-import {
-  C,
-  text,
-  fitText,
-  rect,
-  tappable,
-  button,
-  buzz,
-  buzzSwitch,
-  buzzSet,
-  buzzMatch,
-  buzzPauseEnd,
-  clock,
-  fullScreen,
-  teamColor,
-  lazy,
-  confirmTwice,
-  PRESS_MAX_MS,
-} from '../utils/theme'
+import { C, text, fitText, rect, button, clock, fullScreen, teamColor, lazy } from '../utils/theme'
+import { tappable, confirmTwice, PRESS_MAX_MS } from '../utils/touch'
+import { buzz, buzzSwitch, buzzSet, buzzMatch, buzzPauseEnd } from '../utils/buzz'
 import { tr, teamNames, hintText } from '../utils/i18n'
 import { createVoice, VOICE_LANG } from '../utils/voice'
 import { safePage, safe } from '../utils/errors'
 import { toast } from '../utils/toast'
-import { loadPanel, panelLink, panelEvent, scoreMessage } from '../utils/panel'
+import { loadPanel } from '../utils/panel'
+import { panelLink } from '../utils/panelLink'
+import { panelEvent, scoreMessage } from '../utils/panelMessage'
 
 // Card top per team: own team below, opponents above. The hint badge sits in the gap between
 // the cards (HINT_Y), so it never covers a part of a card that should count a tap.

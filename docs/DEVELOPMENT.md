@@ -24,6 +24,18 @@ The tests run without a watch or simulator:
 - **Storage** and **texts:** every language has the same keys.
 - **Tablet:** with Padel Punto Panel next to this repository (`../Panel`), whole matches under every kind of rules are compared with what the tablet would show (`test/app/tablet.test.mjs`); skipped without it.
 
+Where things are:
+
+| Where | What |
+| --- | --- |
+| `page/` | one file per screen; `page/match.js` is the score screen |
+| `utils/score.js`, `training.js` | the padel rules, without any watch APIs |
+| `utils/store.js`, `files.js`, `config.js` | saved match, history and options |
+| `utils/theme.js`, `touch.js`, `buzz.js` | colors and widgets, taps and swipes, vibration |
+| `utils/panel.js` | the saved pairing with Padel Punto Panel; `panelPair.js` pairs, `panelLink.js` keeps the connection, `panelMessage.js` writes the score message, `panelBle.js` is shared Bluetooth code |
+| `utils/voice.js` | the score call |
+| `locales/` | all texts, one file per language |
+
 Tools:
 
 ```bash

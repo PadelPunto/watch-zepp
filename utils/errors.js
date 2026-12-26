@@ -6,7 +6,7 @@ import { tr } from './i18n'
 import { toast } from './toast'
 
 const KEY = 'errors'
-export const MAX_ERRORS = 10
+const MAX_ERRORS = 10
 const MAX_MSG = 120
 
 // One toast per app start is enough to say that something was logged.
@@ -26,7 +26,7 @@ export function clearErrors() {
   remove(KEY)
 }
 
-export function logError(where, e) {
+function logError(where, e) {
   try {
     const msg = String((e && e.message) || e).slice(0, MAX_MSG)
     write(KEY, [{ t: Date.now(), where, msg }, ...loadErrors()].slice(0, MAX_ERRORS))
@@ -48,7 +48,7 @@ export function safe(where, fn) {
 }
 
 // A page definition whose lifecycle (onInit, build, onDestroy) logs errors instead of throwing.
-// Taps, buttons and the clock are guarded in utils/theme.js, so every way into a page is covered.
+// Taps, buttons and the clock are guarded in utils/theme.js and utils/touch.js, so every way into a page is covered.
 export function safePage(name, def) {
   for (const k of ['onInit', 'build', 'onDestroy']) {
     if (typeof def[k] === 'function') def[k] = safe(`${name}.${k}`, def[k])

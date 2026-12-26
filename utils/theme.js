@@ -1,9 +1,6 @@
-// Shared colors, widget helpers, tap feedback, two-tap confirmation and the clock for all pages.
+// Shared colors, widget helpers and the clock for all pages. Touch is in touch.js, vibration in buzz.js.
 import * as hmUI from '@zos/ui'
 import { px } from '@zos/utils'
-import { getScrollTop } from '@zos/page'
-import { onGesture, offGesture, GESTURE_RIGHT, onKey, offKey, KEY_BACK, KEY_EVENT_CLICK } from '@zos/interaction'
-import { Vibrator, VIBRATOR_SCENE_SHORT_LIGHT, VIBRATOR_SCENE_NOTIFICATION } from '@zos/sensor'
 import { safe } from './errors'
 import { time, hourText } from './time'
 import { COLOR_KEYS } from './config'
@@ -23,9 +20,6 @@ export const C = {
   dangerDark: 0x3a1718,
 }
 
-// How long a first tap on a destructive button waits for the confirming second tap.
-export const CONFIRM_MS = 3000
-
 // Selectable team colors (option "Farbe Team 1/2"). Lime is left out, it belongs to the ball.
 // Keys in the order of COLOR_KEYS (config.js), names in locales/.
 export const TEAM_COLORS = [0x5ee08a, 0x6aa8ff, 0xffa24c, 0xff6fae, 0xb48cff, 0xff5a5f, 0x4fd8e0, 0xe8ecef].map(
@@ -33,7 +27,7 @@ export const TEAM_COLORS = [0x5ee08a, 0x6aa8ff, 0xffa24c, 0xff6fae, 0xb48cff, 0x
 )
 
 // Mixes share (0…1) of color a into color b, channel by channel.
-export function mix(a, b, share) {
+function mix(a, b, share) {
   let out = 0
   for (const shift of [16, 8, 0]) {
     const ca = (a >> shift) & 0xff
@@ -55,116 +49,6 @@ export function teamColor(cfg, t) {
     card: mix(text, C.card, 0.1),
     press: mix(text, C.card, 0.26),
     tile: mix(text, C.tile, 0.1),
-  }
-}
-
-// Only the match screen vibrates, so the vibrator is created on its first use there.
-let vibrator = null
-const vib = () => vibrator || (vibrator = new Vibrator())
-
-const BUZZ_MS = 20
-const BUZZ_GAP_MS = 300
-let lastBuzz = 0
-
-// A single, very light tick; only the match screen uses it. Calls within BUZZ_GAP_MS are
-// dropped, so one tap never ticks twice (a watch clock set back does not mute it). Uses the
-// API 3.6 scene list (GENTLE_SHORT with an explicit duration) and falls back to the lightest
-// preset on older firmware.
-export function buzz() {
-  const now = Date.now()
-  if (now >= lastBuzz && now - lastBuzz < BUZZ_GAP_MS) return
-  lastBuzz = now
-  const v = vib()
-  try {
-    v.stop()
-    v.start([{ type: v.getType().GENTLE_SHORT, duration: BUZZ_MS }])
-  } catch (e) {
-    try {
-      v.start({ mode: VIBRATOR_SCENE_SHORT_LIGHT })
-    } catch (e2) {}
-  }
-}
-
-// Plays a vibration pattern (API 3.6 scene list: [type name, ms] pairs, 'PAUSE' between) and
-// falls back to a preset scene on older firmware. Counts as a tick for the BUZZ_GAP_MS rule.
-function pattern(steps, fallback) {
-  lastBuzz = Date.now()
-  const v = vib()
-  try {
-    v.stop()
-    const types = v.getType()
-    v.start(steps.map(([type, duration]) => ({ type: types[type], duration })))
-  } catch (e) {
-    try {
-      v.start({ mode: fallback })
-    } catch (e2) {}
-  }
-}
-
-// On the Bip 6, STRONG_SHORT is one short knock whatever the duration (measured on the watch),
-// so the long buzzes use CONTINUOUS.
-
-// A won set: one long buzz.
-export function buzzSet() {
-  pattern([['CONTINUOUS', 600]], VIBRATOR_SCENE_NOTIFICATION)
-}
-
-// The won match: three long buzzes.
-export function buzzMatch() {
-  pattern(
-    [
-      ['CONTINUOUS', 600],
-      ['PAUSE', 250],
-      ['CONTINUOUS', 600],
-      ['PAUSE', 250],
-      ['CONTINUOUS', 600],
-    ],
-    VIBRATOR_SCENE_NOTIFICATION,
-  )
-}
-
-// Court time reminder or end: three long buzzes with longer gaps, to be felt during a rally.
-export function buzzAlarm() {
-  pattern(
-    [
-      ['CONTINUOUS', 800],
-      ['PAUSE', 400],
-      ['CONTINUOUS', 800],
-      ['PAUSE', 400],
-      ['CONTINUOUS', 800],
-    ],
-    VIBRATOR_SCENE_NOTIFICATION,
-  )
-}
-
-// The break at a change of ends is over: two strong buzzes.
-export function buzzPauseEnd() {
-  pattern(
-    [
-      ['STRONG_SHORT', 300],
-      ['PAUSE', 150],
-      ['STRONG_SHORT', 300],
-    ],
-    VIBRATOR_SCENE_NOTIFICATION,
-  )
-}
-
-// Two light ticks for a side change, so it can be felt without looking.
-export function buzzSwitch() {
-  lastBuzz = Date.now()
-  const v = vib()
-  try {
-    v.stop()
-    const gentle = v.getType().GENTLE_SHORT
-    v.start([
-      { type: gentle, duration: BUZZ_MS },
-      { type: v.getType().PAUSE, duration: 150 },
-      { type: gentle, duration: BUZZ_MS },
-    ])
-  } catch (e) {
-    try {
-      v.start({ mode: VIBRATOR_SCENE_NOTIFICATION })
-    } catch (e2) {}
   }
 }
 
@@ -226,7 +110,7 @@ export function restyle(btn, props) {
 
 // Calls fn once a minute, right when (Date.now() - offset) crosses a full minute, so the
 // watch wakes up 1× instead of 6× per minute. Returns a function that stops it.
-export function everyMinute(fn, offset = 0) {
+function everyMinute(fn, offset = 0) {
   fn = safe('minute', fn)
   let timer = null
   const next = () => {
@@ -266,132 +150,6 @@ export function clock(props, onMinute) {
     paint()
     if (onMinute) onMinute()
   })
-}
-
-// A finger that moves further than this between down and up is sliding or scrolling, not tapping.
-export const MOVE_PX = 15
-
-// The longest a card stays lit without a CLICK_UP; the system swallows it when a slide
-// turns into a swipe or a scroll.
-export const PRESS_MAX_MS = 800
-
-// A long press (history: arm a card for deletion; options: default team name).
-export const HOLD_MS = 600
-
-// Touch tracking for a card and the widgets drawn on top of it (they all report the touch).
-// down() runs when the finger touches; slide() once per touch when it moves more than MOVE_PX
-// or leaves a widget (scrolling, swiping); up(slid) on every lift. Used by tappable() and by
-// the long press in the history.
-export function onTouch(widgets, { down, slide, up }) {
-  down = safe('touch', down)
-  slide = safe('touch', slide)
-  up = safe('touch', up)
-  let start = null
-  let slid = false
-  const slideOff = () => {
-    if (slid) return
-    slid = true
-    slide()
-  }
-  const moved = (info) => {
-    if (!start || !info || typeof info.y !== 'number') return
-    if (Math.abs(info.x - start.x) > MOVE_PX || Math.abs(info.y - start.y) > MOVE_PX) slideOff()
-  }
-  for (const w of widgets) {
-    w.addEventListener(hmUI.event.CLICK_DOWN, (info) => {
-      start = info && typeof info.y === 'number' ? { x: info.x, y: info.y } : null
-      slid = false
-      down()
-    })
-    w.addEventListener(hmUI.event.CLICK_UP, () => up(slid))
-    try {
-      w.addEventListener(hmUI.event.MOVE, moved)
-      w.addEventListener(hmUI.event.MOVE_OUT, slideOff)
-    } catch (e) {}
-  }
-}
-
-// Makes a rounded card tappable, including the widgets drawn on top of it.
-// The card lights up in pressColor while the finger is down. Sliding the finger more than
-// MOVE_PX darkens it again and the touch no longer counts; so does sliding off the card or
-// holding longer than PRESS_MAX_MS without a lift. A tap that reaches several of the stacked
-// widgets only counts once. With onHold, holding still for HOLD_MS calls it instead of onTap;
-// not if the page scrolled meanwhile (the watch may stop reporting moves while it scrolls).
-// holdMs: another time to hold, e.g. PRESS_MAX_MS, so that no slow tap turns into a long press.
-export function tappable(card, widgets, color, pressColor, onTap, onHold, holdMs = HOLD_MS) {
-  let lastTap = 0
-  let pressed = false
-  let timer = null
-  let holdTimer = null
-  const release = () => {
-    clearTimeout(timer)
-    clearTimeout(holdTimer)
-    if (!pressed) return
-    pressed = false
-    card.setProperty(hmUI.prop.COLOR, color)
-  }
-  onTouch([card, ...widgets], {
-    down: () => {
-      pressed = true
-      card.setProperty(hmUI.prop.COLOR, pressColor)
-      clearTimeout(timer)
-      // a long press releases the card by itself
-      if (!onHold) {
-        timer = setTimeout(safe('touch', release), PRESS_MAX_MS)
-        return
-      }
-      const top = getScrollTop()
-      clearTimeout(holdTimer)
-      holdTimer = setTimeout(
-        safe('hold', () => {
-          const scrolled = Math.abs(getScrollTop() - top) > 2
-          release()
-          if (!scrolled) onHold()
-        }),
-        holdMs,
-      )
-    },
-    slide: release,
-    up: () => {
-      const wasPressed = pressed
-      release()
-      const now = Date.now()
-      if (!wasPressed || now - lastTap < 150) return
-      lastTap = now
-      onTap()
-    },
-  })
-}
-
-// Two-tap confirmation for destructive buttons. The first tap() calls paint(true) and waits
-// CONFIRM_MS for a second tap, which runs action(); otherwise paint(false) restores the button.
-// While needed() is false, a single tap runs action() right away. Call stop() in onDestroy.
-export function confirmTwice(paint, action, needed = () => true) {
-  let until = 0
-  let timer = null
-  return {
-    tap() {
-      if (needed() && Date.now() >= until) {
-        until = Date.now() + CONFIRM_MS
-        paint(true)
-        clearTimeout(timer)
-        timer = setTimeout(
-          safe('confirm', () => {
-            until = 0
-            paint(false)
-          }),
-          CONFIRM_MS,
-        )
-        return
-      }
-      clearTimeout(timer)
-      until = 0
-      action()
-    },
-    stop() {
-      clearTimeout(timer)
-    },
-  }
 }
 
 // Where the content starts below header().
@@ -445,28 +203,4 @@ export function wideButton(y, label, onClick) {
     press_color: C.tile,
     click_func: onClick,
   })
-}
-
-// For a page opened with replace(): swipe right and the back key call leave() instead of the
-// system back, which would close the app. The handlers are shared by all pages, so the page
-// calls the returned function in onDestroy.
-export function onLeave(leave) {
-  onGesture({
-    callback: safe('gesture', (event) => {
-      if (event !== GESTURE_RIGHT) return false
-      leave()
-      return true
-    }),
-  })
-  onKey({
-    callback: safe('key', (key, event) => {
-      if (key !== KEY_BACK || event !== KEY_EVENT_CLICK) return false
-      leave()
-      return true
-    }),
-  })
-  return () => {
-    offGesture()
-    offKey()
-  }
 }

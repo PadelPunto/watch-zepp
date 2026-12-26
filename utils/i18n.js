@@ -18,7 +18,7 @@ const LANG_NAMES = { de: 'Deutsch', en: 'English', es: 'Español', it: 'Italiano
 let lang = null
 
 // The language in use; read from the config the first time a page asks.
-export function currentLang() {
+function currentLang() {
   if (lang) return lang
   const pick = loadCfg().lang
   if (pick && pick !== 'auto') lang = pick

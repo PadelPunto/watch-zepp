@@ -1,9 +1,11 @@
-// The pure parts of the link to the tablet (utils/panel.js): the saved pairing, the UTF-8 the
+// The pure parts of the link to the tablet (utils/panel*.js): the saved pairing, the UTF-8 the
 // tablet reads and the score message. Run with: npm test (needs the @zos/fs stand-in from test/mock)
 import { test, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { newMatch, addPoint } from '../utils/score.js'
-import { loadPanel, forgetPanel, utf8, scoreMessage } from '../utils/panel.js'
+import { loadPanel, forgetPanel } from '../utils/panel.js'
+import { utf8 } from '../utils/panelBle.js'
+import { scoreMessage } from '../utils/panelMessage.js'
 
 const files = globalThis.zosFiles
 const put = (value) => files.set('panel.json', typeof value === 'string' ? value : JSON.stringify(value))

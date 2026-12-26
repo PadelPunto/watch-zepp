@@ -26,7 +26,7 @@ export const WORDS = [
 // The score call is always in English, whatever the app language (tools/voice.py).
 export const VOICE_LANG = 'en'
 // Option "Lautstärke" → watch volume (0–100).
-export const LEVELS = { low: 15, high: 100 }
+const LEVELS = { low: 15, high: 100 }
 
 export function voicePath(lang, word) {
   return `voice/${lang}/${word}.mp3`

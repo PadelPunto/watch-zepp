@@ -7,11 +7,11 @@
 import * as hmUI from '@zos/ui'
 import { replace } from '@zos/router'
 import { px } from '@zos/utils'
-import { onGesture, offGesture, GESTURE_RIGHT, onKey, offKey, KEY_BACK, KEY_EVENT_CLICK } from '@zos/interaction'
 import { loadCfg, saveCfg, CHOICES } from '../utils/config'
 import { read } from '../utils/files'
 import { isTraining } from '../utils/training'
-import { C, TEAM_COLORS, HEADER_H, text, fitText, rect, tappable, button, fullScreen, header } from '../utils/theme'
+import { C, TEAM_COLORS, HEADER_H, text, fitText, rect, button, fullScreen, header } from '../utils/theme'
+import { tappable, onLeave } from '../utils/touch'
 import { tr, langLabel, resetLang, defaultNames, MAX_NAME } from '../utils/i18n'
 import { safePage, safe } from '../utils/errors'
 import { toast } from '../utils/toast'
@@ -168,20 +168,7 @@ Page(
         click_func: home,
       })
 
-      onGesture({
-        callback: safe('gesture', (event) => {
-          if (event !== GESTURE_RIGHT) return false
-          home()
-          return true
-        }),
-      })
-      onKey({
-        callback: safe('key', (key, event) => {
-          if (key !== KEY_BACK || event !== KEY_EVENT_CLICK) return false
-          home()
-          return true
-        }),
-      })
+      this.offLeave = onLeave(home)
     },
 
     buildAbout(y) {
@@ -390,8 +377,7 @@ Page(
 
     onDestroy() {
       if (this.saveTimer) this.saveNow()
-      offGesture()
-      offKey()
+      if (this.offLeave) this.offLeave()
       if (this.stopClock) this.stopClock()
     },
   }),

@@ -2,7 +2,8 @@
 import { test, mock } from 'node:test'
 import assert from 'node:assert/strict'
 import { fakeWidget } from './mock/ui.mjs'
-import { tappable, onTouch, MOVE_PX, TEAM_COLORS, fitText } from '../utils/theme.js'
+import { tappable, onTouch, MOVE_PX } from '../utils/touch.js'
+import { TEAM_COLORS, fitText } from '../utils/theme.js'
 import { COLOR_COUNT } from '../utils/config.js'
 
 const DARK = 1

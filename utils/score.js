@@ -49,7 +49,7 @@ function other(t) {
   return 1 - t
 }
 
-export function setsWon(s) {
+function setsWon(s) {
   const won = [0, 0]
   for (const set of s.sets) won[set.g[0] > set.g[1] ? 0 : 1]++
   return won
@@ -298,7 +298,7 @@ export function summary(s, now) {
 }
 
 // Highest tiebreak number with a spoken word (n0 … n20, see utils/voice.js).
-export const MAX_SPOKEN = 20
+const MAX_SPOKEN = 20
 
 // What the voice says after a point, server first, as word keys of utils/voice.js:
 // ['p30', 'p15'], ['p15', 'all'], ['deuce'], ['golden'], ['star'], ['advIn'] / ['advOut'],

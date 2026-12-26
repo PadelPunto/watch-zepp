@@ -9,11 +9,13 @@
 import * as hmUI from '@zos/ui'
 import { replace } from '@zos/router'
 import { px } from '@zos/utils'
-import { C, text, button, fullScreen, header, onLeave } from '../utils/theme'
+import { C, text, button, fullScreen, header } from '../utils/theme'
+import { onLeave } from '../utils/touch'
 import { tr } from '../utils/i18n'
 import { safePage } from '../utils/errors'
 import { toast } from '../utils/toast'
-import { loadPanel, forgetPanel, pair, awaitAnswer, panelName } from '../utils/panel'
+import { loadPanel, forgetPanel, panelName } from '../utils/panel'
+import { pair, awaitAnswer } from '../utils/panelPair'
 
 function bigButton(y, x, w, label, primary, onClick, color) {
   return button({
