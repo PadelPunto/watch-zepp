@@ -437,10 +437,8 @@ Page(
       if (this.pauseOn && breakDue(state, events)) {
         this.startPause(events.includes('set') ? SET_PAUSE_MS : PAUSE_MS)
       }
-      this.save()
-      this.render()
       const e = panelEvent(events)
-      this.sendPanel(events, e === 'match' ? state.winner : e === 'set' || e === 'game' ? t : null)
+      this.showAndSave(events, e === 'match' ? state.winner : e === 'set' || e === 'game' ? t : null)
       this.announce(events.includes('game') ? t : null)
     },
 
@@ -457,9 +455,18 @@ Page(
       )
       if (currentServer(this.state) === t) return this.renderStatus()
       this.state = swapServer(this.state)
-      this.save()
-      this.render()
-      this.sendPanel(['sync'])
+      this.showAndSave(['sync'])
+    },
+
+    // The new score on the watch and on Panel first, then into the file: writing takes the watch
+    // a moment. It is saved in the same go, also if showing it fails.
+    showAndSave(events, w = null) {
+      try {
+        this.render()
+        this.sendPanel(events, w)
+      } finally {
+        this.save()
+      }
     },
 
     // The score after a point or undo; a won game is called with the winner's color instead
@@ -625,9 +632,7 @@ Page(
       clearTimeout(this.flashTimer)
       this.flashTeam = null
       this.renderFlash()
-      this.save()
-      this.render()
-      this.sendPanel(['undo'])
+      this.showAndSave(['undo'])
       this.announce()
     },
 

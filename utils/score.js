@@ -100,7 +100,11 @@ function clone(s) {
 // Returns a new state and a list of events: 'point' | 'game' | 'set' | 'match' | 'switch'.
 export function addPoint(prev, t) {
   if (prev.winner !== null) return { state: prev, events: [] }
-  const s = clone(prev)
+  return playPoint(clone(prev), t)
+}
+
+// Plays the point on s itself (see addPoint, which works on a copy).
+function playPoint(s, t) {
   const o = other(t)
   const events = ['point']
   const p = s.points
@@ -178,9 +182,13 @@ function trainingPoint(s, events) {
 
 // Rebuilds a match from its list of point winners (team indices), e.g. after an undo.
 // The moves are all that is saved per point, so undo has no step limit.
+// It works on one state all along: a copy for every point would make undo slow late in a long match.
 export function replay(cfg, startedAt, moves) {
-  let s = newMatch(cfg, startedAt)
-  for (const t of moves) s = addPoint(s, t).state
+  const s = newMatch(cfg, startedAt)
+  for (const t of moves) {
+    if (s.winner !== null) break
+    playPoint(s, t)
+  }
   return s
 }
 
